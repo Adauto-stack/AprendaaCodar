@@ -1,0 +1,422 @@
+[
+  {
+    "id": 1,
+    "title": "Fundamentos da linguagem",
+    "difficulty": "Iniciante",
+    "topics": [
+      {
+        "title": "Introdução ao JavaScript",
+        "detail": "O que é, para que serve e onde é executado."
+      },
+      {
+        "title": "Variáveis",
+        "detail": "let, const e diferenças entre elas."
+      },
+      {
+        "title": "Tipos primitivos",
+        "detail": "String, Number, Boolean, Undefined, Null, BigInt e Symbol."
+      },
+      {
+        "title": "Operadores aritméticos",
+        "detail": "Soma, subtração, multiplicação, divisão e módulo."
+      },
+      {
+        "title": "Operadores de atribuição",
+        "detail": "=, +=, -=, *=, /=."
+      },
+      {
+        "title": "Operadores de comparação",
+        "detail": "==, ===, !=, !==, >, <, >=, <=."
+      },
+      {
+        "title": "Operadores lógicos",
+        "detail": "&&, || e !."
+      },
+      {
+        "title": "Conversão de tipos",
+        "detail": "Number(), String(), Boolean()."
+      },
+      {
+        "title": "Entrada e saída",
+        "detail": "prompt(), alert() e console.log()."
+      },
+      {
+        "title": "Template Strings",
+        "detail": "Interpolação com crases e ${}."
+      }
+    ],
+    "project": "Calculadora simples."
+  },
+  {
+    "id": 2,
+    "title": "Controle de fluxo",
+    "difficulty": "Iniciante",
+    "topics": [
+      {
+        "title": "Estruturas condicionais",
+        "detail": "if, else if e else."
+      },
+      {
+        "title": "Condicional composta",
+        "detail": "Condições dentro de condições."
+      },
+      {
+        "title": "Switch",
+        "detail": "switch, case, break e default."
+      },
+      {
+        "title": "Operador ternário",
+        "detail": "Condições em expressões curtas."
+      },
+      {
+        "title": "Truthy e Falsy",
+        "detail": "Valores considerados verdadeiros ou falsos."
+      },
+      {
+        "title": "While",
+        "detail": "Repetições com while."
+      },
+      {
+        "title": "Do While",
+        "detail": "Executar antes de verificar a condição."
+      },
+      {
+        "title": "For",
+        "detail": "Repetições controladas."
+      },
+      {
+        "title": "Break e Continue",
+        "detail": "Controlar interrupções e iterações."
+      },
+      {
+        "title": "Laços aninhados",
+        "detail": "Repetições dentro de repetições."
+      }
+    ],
+    "project": "Sistema de cadastro e consulta de notas de alunos pelo terminal."
+  },
+  {
+    "id": 3,
+    "title": "Funções",
+    "difficulty": "Básico",
+    "topics": [
+      {
+        "title": "Introdução às funções",
+        "detail": "O que são e por que utilizá-las."
+      },
+      {
+        "title": "Declaração de funções",
+        "detail": "function."
+      },
+      {
+        "title": "Parâmetros",
+        "detail": "Receber informações."
+      },
+      {
+        "title": "Argumentos",
+        "detail": "Enviar informações para funções."
+      },
+      {
+        "title": "Return",
+        "detail": "Retornar resultados."
+      },
+      {
+        "title": "Parâmetros padrão",
+        "detail": "Valores default."
+      },
+      {
+        "title": "Arrow Functions",
+        "detail": "Sintaxe () => {}."
+      },
+      {
+        "title": "Escopo",
+        "detail": "Global, local e de bloco."
+      },
+      {
+        "title": "Hoisting",
+        "detail": "Como o JavaScript interpreta declarações."
+      },
+      {
+        "title": "Callbacks",
+        "detail": "Passar funções como argumentos."
+      }
+    ],
+    "project": "Sistema de gerenciamento de notas utilizando funções."
+  },
+  {
+    "id": 4,
+    "title": "Arrays e objetos",
+    "difficulty": "Básico/intermediário",
+    "topics": [
+      {
+        "title": "Introdução aos Arrays",
+        "detail": "Criar e acessar listas."
+      },
+      {
+        "title": "Índices e propriedades",
+        "detail": "Posições e length."
+      },
+      {
+        "title": "Métodos básicos",
+        "detail": "push, pop, shift, unshift."
+      },
+      {
+        "title": "Outros métodos",
+        "detail": "slice, splice, includes, indexOf."
+      },
+      {
+        "title": "Iteração",
+        "detail": "for, for...of e forEach."
+      },
+      {
+        "title": "Map",
+        "detail": "Transformar elementos de arrays."
+      },
+      {
+        "title": "Filter",
+        "detail": "Filtrar elementos."
+      },
+      {
+        "title": "Find e FindIndex",
+        "detail": "Localizar elementos."
+      },
+      {
+        "title": "Reduce",
+        "detail": "Acumular e combinar valores."
+      },
+      {
+        "title": "Introdução aos objetos",
+        "detail": "Propriedades e métodos."
+      },
+      {
+        "title": "Manipulação de objetos",
+        "detail": "Criar, consultar, alterar e remover propriedades."
+      },
+      {
+        "title": "Object.keys e Object.values",
+        "detail": "Obter propriedades e valores."
+      },
+      {
+        "title": "Arrays de objetos",
+        "detail": "Trabalhar com dados estruturados."
+      }
+    ],
+    "project": "Sistema de gerenciamento de produtos, com cadastro, pesquisa, edição e exclusão."
+  },
+  {
+    "id": 5,
+    "title": "JavaScript moderno (ES6+)",
+    "difficulty": "Intermediário",
+    "topics": [
+      {
+        "title": "Let e Const aprofundados",
+        "detail": "Mutabilidade e referências."
+      },
+      {
+        "title": "Destructuring de Arrays",
+        "detail": "Extrair valores de arrays."
+      },
+      {
+        "title": "Destructuring de Objetos",
+        "detail": "Extrair propriedades de objetos."
+      },
+      {
+        "title": "Spread Operator",
+        "detail": "Copiar e expandir estruturas."
+      },
+      {
+        "title": "Rest Parameters",
+        "detail": "Receber múltiplos argumentos."
+      },
+      {
+        "title": "Optional Chaining",
+        "detail": "Operador ?.."
+      },
+      {
+        "title": "Nullish Coalescing",
+        "detail": "Operador ??."
+      },
+      {
+        "title": "Short-circuit",
+        "detail": "Avaliação de expressões lógicas."
+      },
+      {
+        "title": "Métodos avançados de String",
+        "detail": "split, replace, trim, startsWith."
+      },
+      {
+        "title": "Módulos",
+        "detail": "export e import."
+      },
+      {
+        "title": "Date",
+        "detail": "Manipulação de datas."
+      },
+      {
+        "title": "Set e Map",
+        "detail": "Estruturas de dados especiais."
+      }
+    ],
+    "project": "Sistema de gerenciamento de tarefas separado em vários arquivos e módulos."
+  },
+  {
+    "id": 6,
+    "title": "Programação Orientada a Objetos (POO)",
+    "difficulty": "Intermediário",
+    "topics": [
+      {
+        "title": "Introdução à POO",
+        "detail": "Classes e objetos."
+      },
+      {
+        "title": "Classes",
+        "detail": "Criar estruturas de objetos."
+      },
+      {
+        "title": "Construtores",
+        "detail": "Método constructor()."
+      },
+      {
+        "title": "Propriedades e métodos",
+        "detail": "Características e comportamentos."
+      },
+      {
+        "title": "This",
+        "detail": "Referência ao objeto atual."
+      },
+      {
+        "title": "Encapsulamento",
+        "detail": "Controle de acesso aos dados."
+      },
+      {
+        "title": "Getters e Setters",
+        "detail": "Acessar e modificar propriedades."
+      },
+      {
+        "title": "Herança",
+        "detail": "extends e super."
+      },
+      {
+        "title": "Polimorfismo",
+        "detail": "Sobrescrita de métodos."
+      },
+      {
+        "title": "Composição",
+        "detail": "Construção de objetos a partir de outros objetos."
+      }
+    ],
+    "project": "Sistema de gerenciamento de funcionários com classes, herança e encapsulamento."
+  },
+  {
+    "id": 7,
+    "title": "JavaScript no mundo real",
+    "difficulty": "Intermediário/avançado",
+    "topics": [
+      {
+        "title": "Introdução ao DOM",
+        "detail": "Como JavaScript interage com HTML."
+      },
+      {
+        "title": "Seleção de elementos",
+        "detail": "querySelector e getElementById."
+      },
+      {
+        "title": "Manipulação do DOM",
+        "detail": "Alterar conteúdo e atributos."
+      },
+      {
+        "title": "Manipulação de estilos",
+        "detail": "Modificar classes e CSS."
+      },
+      {
+        "title": "Eventos",
+        "detail": "click, input, submit, entre outros."
+      },
+      {
+        "title": "Event Listener",
+        "detail": "addEventListener."
+      },
+      {
+        "title": "Event Object",
+        "detail": "Entender o objeto de evento."
+      },
+      {
+        "title": "JSON",
+        "detail": "JSON.stringify() e JSON.parse()."
+      },
+      {
+        "title": "LocalStorage",
+        "detail": "Armazenamento local no navegador."
+      },
+      {
+        "title": "SessionStorage",
+        "detail": "Armazenamento durante a sessão."
+      },
+      {
+        "title": "Tratamento de erros",
+        "detail": "try, catch e finally."
+      },
+      {
+        "title": "Debugging",
+        "detail": "Depuração utilizando ferramentas do navegador."
+      }
+    ],
+    "project": "Aplicação de gerenciamento de tarefas com interface HTML, CSS e JavaScript, salvando os dados localmente."
+  },
+  {
+    "id": 8,
+    "title": "Assincronismo e preparação para TypeScript",
+    "difficulty": "Preparação final",
+    "topics": [
+      {
+        "title": "Código síncrono",
+        "detail": "Entender a execução sequencial."
+      },
+      {
+        "title": "Código assíncrono",
+        "detail": "Entender tarefas que não bloqueiam a execução."
+      },
+      {
+        "title": "setTimeout e setInterval",
+        "detail": "Temporizadores."
+      },
+      {
+        "title": "Event Loop",
+        "detail": "Como o JavaScript organiza a execução."
+      },
+      {
+        "title": "Call Stack",
+        "detail": "Pilha de execução."
+      },
+      {
+        "title": "Promises",
+        "detail": "Estados e funcionamento das promessas."
+      },
+      {
+        "title": "Then, Catch e Finally",
+        "detail": "Trabalhar com Promises."
+      },
+      {
+        "title": "Async e Await",
+        "detail": "Sintaxe moderna para assincronismo."
+      },
+      {
+        "title": "Fetch API",
+        "detail": "Realizar requisições HTTP."
+      },
+      {
+        "title": "APIs REST",
+        "detail": "Entender GET, POST, PUT, PATCH e DELETE."
+      },
+      {
+        "title": "Tratamento de erros assíncronos",
+        "detail": "Try/catch com async/await."
+      },
+      {
+        "title": "Manipulação de respostas",
+        "detail": "Trabalhar com dados recebidos de APIs."
+      }
+    ],
+    "project": "Aplicação que consome uma API externa, exibe informações na tela e trata erros de requisição."
+  }
+]

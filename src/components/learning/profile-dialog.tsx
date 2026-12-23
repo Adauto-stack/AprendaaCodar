@@ -1,0 +1,10 @@
+import { useEffect, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
+import type { Player } from './shell';
+import mascot from '@/assets/mascote.png.asset.json';
+const schema=z.object({display_name:z.string().trim().min(1).max(60),avatar:z.enum(['neto','robot','wizard'])});
+export function ProfileDialog({open,onOpenChange,player}:{open:boolean;onOpenChange:(open:boolean)=>void;player:Player}){const [name,setName]=useState(player.name);const [avatar,setAvatar]=useState(player.avatar);const [error,setError]=useState('');const client=useQueryClient();useEffect(()=>{if(open){setName(player.name);setAvatar(player.avatar);setError('');}},[open,player.name,player.avatar]);const save=useMutation({mutationFn:async()=>{const input=schema.parse({display_name:name,avatar});const {error}=await supabase.from('profiles').update(input).eq('id',player.id);if(error)throw error;},onSuccess:async()=>{await client.invalidateQueries({queryKey:['learner',player.id]});onOpenChange(false);},onError:()=>setError('Verifique seu nome e tente salvar novamente.')});return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="auth-dialog"><DialogTitle>Seu perfil de aventureiro</DialogTitle><DialogDescription>Escolha como você aparece na aventura.</DialogDescription><label className="profile-label">Nome<input value={name} maxLength={60} onChange={e=>setName(e.target.value)}/></label><div className="avatar-choices">{['neto','robot','wizard'].map(a=><button key={a} aria-label={`Avatar ${a}`} aria-pressed={a===avatar} onClick={()=>setAvatar(a)}>{a==='neto'?<img src={mascot.url} alt="Neto"/>:a==='robot'?'🤖':'🧙'}</button>)}</div><Button disabled={save.isPending} onClick={()=>save.mutate()}>Salvar perfil</Button>{error&&<p role="alert">{error}</p>}</DialogContent></Dialog>;}

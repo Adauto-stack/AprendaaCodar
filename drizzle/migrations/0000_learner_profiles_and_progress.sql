@@ -1,0 +1,18 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT 'Aventureiro' CHECK (char_length(display_name) BETWEEN 1 AND 60), avatar text NOT NULL DEFAULT 'neto' CHECK (avatar IN ('neto','robot','wizard')));
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY profiles_read ON public.profiles FOR SELECT TO authenticated USING (id = (select auth.uid()));
+CREATE POLICY profiles_update ON public.profiles FOR UPDATE TO authenticated USING (id = (select auth.uid())) WITH CHECK (id = (select auth.uid()));
+CREATE TABLE public.lesson_completions (user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, lesson_id integer NOT NULL CHECK (lesson_id BETWEEN 1 AND 97), completed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, lesson_id));
+GRANT SELECT ON public.lesson_completions TO authenticated;
+GRANT ALL ON public.lesson_completions TO service_role;
+ALTER TABLE public.lesson_completions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY completions_read ON public.lesson_completions FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+CREATE FUNCTION public.create_learner_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN INSERT INTO public.profiles(id, display_name) VALUES (NEW.id, left(coalesce(nullif(trim(NEW.raw_user_meta_data ->> 'display_name'), ''), nullif(trim(NEW.raw_user_meta_data ->> 'name'), ''), 'Aventureiro'),60)); RETURN NEW; END; $$;
+REVOKE ALL ON FUNCTION public.create_learner_profile() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER on_learner_signup AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_learner_profile();
+CREATE FUNCTION public.complete_lesson(p_lesson_id integer) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ DECLARE uid uuid := auth.uid(); previous integer; BEGIN IF uid IS NULL THEN RAISE EXCEPTION 'Entre na sua conta para salvar o progresso.'; END IF; IF p_lesson_id IS NULL OR p_lesson_id < 1 OR p_lesson_id > 97 THEN RAISE EXCEPTION 'Fase inválida.'; END IF; PERFORM 1 FROM public.profiles WHERE id = uid FOR UPDATE; SELECT coalesce(max(lesson_id),0) INTO previous FROM public.lesson_completions WHERE user_id = uid; IF p_lesson_id > previous + 1 THEN RAISE EXCEPTION 'Conclua a fase anterior primeiro.'; END IF; INSERT INTO public.lesson_completions(user_id,lesson_id) VALUES(uid,p_lesson_id) ON CONFLICT DO NOTHING; END; $$;
+REVOKE ALL ON FUNCTION public.complete_lesson(integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.complete_lesson(integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.complete_lesson(integer) TO service_role;

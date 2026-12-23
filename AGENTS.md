@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Use TanStack Start routes and semantic CSS tokens for the web experience; keep curriculum and progression helpers outside routes.
+- Store profiles and completed lessons in Lovable Cloud with owner-only access and ordered completion enforcement.
+- Execute learner JavaScript in an isolated worker or opaque sandboxed iframe, never in the application window; terminate console execution after a short timeout.
