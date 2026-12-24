@@ -14,15 +14,10 @@ const usernameLoginResponse = z.discriminatedUnion("ok", [
   }),
 ]);
 
-export async function loginWithUsername(input: {
-  username: string;
-  password: string;
-}) {
+export async function loginWithUsername(input: { username: string; password: string }) {
   const backendUrl = import.meta.env.VITE_BACKEND_URL?.replace(/\/+$/, "");
   if (!backendUrl) {
-    throw new Error(
-      "A API de login não está configurada. Defina VITE_BACKEND_URL no Vercel.",
-    );
+    throw new Error("A API de login não está configurada. Defina VITE_BACKEND_URL no Vercel.");
   }
 
   let response: Response;
@@ -33,27 +28,17 @@ export async function loginWithUsername(input: {
       body: JSON.stringify(input),
     });
   } catch {
-    throw new Error(
-      "Não foi possível conectar ao servidor de autenticação. Tente novamente.",
-    );
+    throw new Error("Não foi possível conectar ao servidor de autenticação. Tente novamente.");
   }
 
-  const payload = usernameLoginResponse.safeParse(
-    await response.json().catch(() => null),
-  );
+  const payload = usernameLoginResponse.safeParse(await response.json().catch(() => null));
 
-  if (
-    response.status === 401 &&
-    payload.success &&
-    payload.data.ok === false
-  ) {
+  if (response.status === 401 && payload.success && payload.data.ok === false) {
     return payload.data;
   }
 
   if (!response.ok || !payload.success || !payload.data.ok) {
-    throw new Error(
-      "O servidor de autenticação está indisponível. Tente novamente mais tarde.",
-    );
+    throw new Error("O servidor de autenticação está indisponível. Tente novamente mais tarde.");
   }
 
   return payload.data;

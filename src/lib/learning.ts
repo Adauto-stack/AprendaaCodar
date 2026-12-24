@@ -455,99 +455,291 @@ export function validateResult(lesson: Lesson, code: string, output: string) {
   }
  });
 
- const allowsForEach = /itera/i.test(lesson.title);
- const title = lesson.title.toLowerCase();
- const isLocalStorageLesson = lesson.level === 7 && title === 'localstorage';
- const isSessionStorageLesson = lesson.level === 7 && title === 'sessionstorage';
- const isTimerLesson = lesson.level === 8 && title === 'settimeout e setinterval';
- const isAsyncOrderLesson = lesson.level === 8 && title === 'código assíncrono';
- const isEventLoopLesson = lesson.level === 8 && title === 'event loop';
- const isSynchronousLesson = lesson.level === 8 && title === 'código síncrono';
- const isCallStackLesson = lesson.level === 8 && title === 'call stack';
- const isPromiseLesson = lesson.level === 8 && title === 'promises';
- const isThenChainLesson = lesson.level === 8 && title === 'then, catch e finally';
- const isAsyncAwaitLesson = lesson.level === 8 && title === 'async e await';
- const isFetchLesson = lesson.level === 8 && title === 'fetch api';
- const isRestApiLesson = lesson.level === 8 && title === 'apis rest';
- const isAsyncErrorLesson = lesson.level === 8 && title === 'tratamento de erros assíncronos';
- const isResponseLesson = lesson.level === 8 && title === 'manipulação de respostas';
- const isDebuggingLesson = lesson.level === 7 && title === 'debugging';
- const required = requiredTechniqueIsPresent(lesson.concept, nodeTypes, operators, calls, members, kinds, strings, properties, identifiers)
-  || (allowsForEach && members.has('forEach'))
-  || (isLocalStorageLesson && calls.has('localStorage.setItem') && calls.has('localStorage.getItem') && declaredFunctions.size >= 2)
-  || (isSessionStorageLesson && calls.has('sessionStorage.setItem') && calls.has('sessionStorage.getItem') && calls.has('Number') && declaredFunctions.size >= 2)
-  || (isTimerLesson && calls.has('setInterval') && calls.has('clearInterval'))
-  || (isAsyncOrderLesson && calls.has('setTimeout'))
-  || (isEventLoopLesson && calls.has('setTimeout') && calls.has('queueMicrotask'))
-  || (isSynchronousLesson && declaredFunctions.size > 0 && [...declaredFunctions].some((name) => calls.has(name)))
-  || (isCallStackLesson && declaredFunctions.size >= 3 && [...declaredFunctions].some((name) => calls.has(name)))
-  || (isPromiseLesson && calls.has('new Promise') && calls.has('setTimeout'))
-  || (isThenChainLesson && members.has('then') && members.has('catch') && members.has('finally'))
-  || (isAsyncAwaitLesson && nodeTypes.has('AwaitExpression') && kinds.has('async'))
-  || (isFetchLesson && calls.has('fetch') && nodeTypes.has('AwaitExpression') && members.has('json'))
-  || (isRestApiLesson && properties.has('method') && [...strings].some((method) => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)))
-  || (isAsyncErrorLesson && nodeTypes.has('AwaitExpression') && nodeTypes.has('CatchClause'))
-  || (isResponseLesson && calls.has('Array.isArray') && members.has('map') && members.has('filter'))
-  || (isDebuggingLesson && operators.has('+') && operators.has('/') && [...computedFunctions].some((name) => calls.has(name)));
- const enoughStaticPrints = lesson.concept === 'console.log' && consoleLogCount >= normalizeOutput(lesson.expectedOutput).split('\n').length;
- const calledFunctionWithOutput = [...declaredFunctions].some((name) => calls.has(name)) && consoleLogCount > 0;
- const meaningfulSolution = dynamicConsoleOutput || meaningfulConditional || meaningfulSwitch || loopWithUsedVariable || enoughStaticPrints || calledFunctionWithOutput || ((isTimerLesson || isAsyncOrderLesson || isEventLoopLesson || isPromiseLesson || isThenChainLesson) && consoleLogCount > 0);
- const usesComputedOutput = computedConsoleOutput
-  || [...computedVariables].some((name) => consoleOutputIdentifiers.has(name))
-  || [...computedFunctions].some((name) => consoleOutputIdentifiers.has(name));
- const requiresComputedOutput = /n[aã]o.{0,80}(?:diretamente|fix[oa]|no c[oó]digo)/i.test(lesson.challenge);
- const topicStructure = !(
-  (lesson.level === 1 && title === 'operadores aritméticos' && !(['*', '%', '/'].every((operator) => operators.has(operator))))
-  || (lesson.level === 1 && title === 'operadores de atribuição' && !(['+=', '-=', '*='].every((operator) => operators.has(operator))))
-  || (lesson.level === 1 && title === 'entrada e saída' && !(calls.has('Number') && calls.has('Number.isFinite') && operators.has('&&') && operators.has('>') && usesComputedOutput))
-  || (lesson.level === 2 && title === 'condicional composta' && !nestedIfs)
-  || (isLocalStorageLesson && !(calls.has('localStorage.setItem') && calls.has('localStorage.getItem')))
-  || (isSessionStorageLesson && !(calls.has('sessionStorage.setItem') && calls.has('sessionStorage.getItem') && calls.has('Number')))
-  || (isTimerLesson && !(calls.has('setInterval') && calls.has('clearInterval')))
-  || (isAsyncOrderLesson && !calls.has('setTimeout'))
-  || (isEventLoopLesson && !(calls.has('setTimeout') && calls.has('queueMicrotask')))
-  || (isSynchronousLesson && !(declaredFunctions.size > 0 && [...declaredFunctions].some((name) => calls.has(name))))
-  || (isCallStackLesson && !(declaredFunctions.size >= 3 && [...declaredFunctions].some((name) => calls.has(name))))
-  || (isPromiseLesson && !(calls.has('new Promise') && calls.has('setTimeout')))
-  || (isThenChainLesson && !(members.has('then') && members.has('catch') && members.has('finally')))
-  || (isAsyncAwaitLesson && !(nodeTypes.has('AwaitExpression') && kinds.has('async')))
-  || (isFetchLesson && !(calls.has('fetch') && nodeTypes.has('AwaitExpression') && members.has('json')))
-  || (isRestApiLesson && !(properties.has('method') && [...strings].some((method) => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method))))
-  || (isAsyncErrorLesson && !(nodeTypes.has('AwaitExpression') && nodeTypes.has('CatchClause')))
-  || (isResponseLesson && !(calls.has('Array.isArray') && members.has('map') && members.has('filter')))
-  || (isDebuggingLesson && !(operators.has('+') && operators.has('/') && [...computedFunctions].some((name) => calls.has(name))))
- );
- if (lesson.megaProject) {
-  const hasCatalogAndProgress = nodeTypes.has('ArrayExpression') && nodeTypes.has('ObjectExpression');
-  const hasDomInterface = (calls.has('document.createElement') || calls.has('document.querySelector')) && calls.has('addEventListener');
-  const hasPersistence = calls.has('localStorage.setItem') && calls.has('JSON.stringify') && calls.has('JSON.parse');
-  const hasAsyncData = (calls.has('fetch') || calls.has('requisitarTeste') || calls.has('requisitar')) && (nodeTypes.has('AwaitExpression') || kinds.has('async'));
-  const hasSearchAndFunctions = members.has('filter') && (nodeTypes.has('FunctionDeclaration') || nodeTypes.has('ArrowFunctionExpression'));
-  return hasCatalogAndProgress && hasDomInterface && hasPersistence && hasAsyncData && hasSearchAndFunctions;
- }
- if (lesson.project) {
-  const hasLoop = ['ForStatement', 'ForInStatement', 'ForOfStatement', 'WhileStatement', 'DoWhileStatement'].some((type) => nodeTypes.has(type)) && loopWithUsedVariable;
-  const hasFunction = nodeTypes.has('FunctionDeclaration') || nodeTypes.has('FunctionExpression') || nodeTypes.has('ArrowFunctionExpression');
-  const hasNumberConversion = [...calls].some((name) => name === 'Number' || name.startsWith('Number.'));
-  const projectStructure = {
-   1: hasNumberConversion && operators.has('&&') && nodeTypes.has('TemplateLiteral') && [...operators].some((operator) => ['===', '!==', '>', '<', '>=', '<='].includes(operator)),
-   2: nodeTypes.has('ArrayExpression') && nodeTypes.has('IfStatement') && hasLoop,
-   3: hasFunction && nodeTypes.has('ReturnStatement'),
-   4: nodeTypes.has('ArrayExpression') && nodeTypes.has('ObjectExpression') && members.has('filter') && (members.has('find') || members.has('includes')),
-   5: nodeTypes.has('ImportExpression') && members.has('filter'),
-   6: nodeTypes.has('ClassDeclaration') && kinds.has('class-extends') && nodeTypes.has('PrivateIdentifier'),
-   7: (calls.has('document.createElement') || calls.has('document.querySelector')) && members.has('addEventListener') && calls.has('localStorage.setItem'),
-   8: (calls.has('fetch') || calls.has('requisitarTeste') || calls.has('requisitar')) && (nodeTypes.has('AwaitExpression') || kinds.has('async')) && nodeTypes.has('CatchClause') && members.has('json'),
-  }[lesson.level as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8];
-  if (!projectStructure) return false;
- }
- const requiresLoop = lesson.concept.replaceAll('\\', '') === 'for' || lesson.concept === 'while' || lesson.concept === 'do';
- const requiresNestedLoops = /laços aninhados|loops aninhados/i.test(lesson.title);
- const usesRequiredLoop = loopWithUsedVariable || (allowsForEach && members.has('forEach') && dynamicConsoleOutput);
- return required
-  && topicStructure
-  && meaningfulSolution
-  && (!requiresComputedOutput || usesComputedOutput || usesRequiredLoop || meaningfulConditional || meaningfulSwitch)
-  && (!requiresLoop || usesRequiredLoop)
-  && (!requiresNestedLoops || nestedLoops);
+  const allowsForEach = /itera/i.test(lesson.title);
+  const title = lesson.title.toLowerCase();
+  const isLocalStorageLesson = lesson.level === 7 && title === "localstorage";
+  const isSessionStorageLesson = lesson.level === 7 && title === "sessionstorage";
+  const isTimerLesson = lesson.level === 8 && title === "settimeout e setinterval";
+  const isAsyncOrderLesson = lesson.level === 8 && title === "código assíncrono";
+  const isEventLoopLesson = lesson.level === 8 && title === "event loop";
+  const isSynchronousLesson = lesson.level === 8 && title === "código síncrono";
+  const isCallStackLesson = lesson.level === 8 && title === "call stack";
+  const isPromiseLesson = lesson.level === 8 && title === "promises";
+  const isThenChainLesson = lesson.level === 8 && title === "then, catch e finally";
+  const isAsyncAwaitLesson = lesson.level === 8 && title === "async e await";
+  const isFetchLesson = lesson.level === 8 && title === "fetch api";
+  const isRestApiLesson = lesson.level === 8 && title === "apis rest";
+  const isAsyncErrorLesson =
+    lesson.level === 8 && title === "tratamento de erros assíncronos";
+  const isResponseLesson = lesson.level === 8 && title === "manipulação de respostas";
+  const isDebuggingLesson = lesson.level === 7 && title === "debugging";
+  const required =
+    requiredTechniqueIsPresent(
+      lesson.concept,
+      nodeTypes,
+      operators,
+      calls,
+      members,
+      kinds,
+      strings,
+      properties,
+      identifiers,
+    ) ||
+    (allowsForEach && members.has("forEach")) ||
+    (isLocalStorageLesson &&
+      calls.has("localStorage.setItem") &&
+      calls.has("localStorage.getItem") &&
+      declaredFunctions.size >= 2) ||
+    (isSessionStorageLesson &&
+      calls.has("sessionStorage.setItem") &&
+      calls.has("sessionStorage.getItem") &&
+      calls.has("Number") &&
+      declaredFunctions.size >= 2) ||
+    (isTimerLesson &&
+      calls.has("setInterval") &&
+      calls.has("clearInterval")) ||
+    (isAsyncOrderLesson && calls.has("setTimeout")) ||
+    (isEventLoopLesson &&
+      calls.has("setTimeout") &&
+      calls.has("queueMicrotask")) ||
+    (isSynchronousLesson &&
+      declaredFunctions.size > 0 &&
+      [...declaredFunctions].some((name) => calls.has(name))) ||
+    (isCallStackLesson &&
+      declaredFunctions.size >= 3 &&
+      [...declaredFunctions].some((name) => calls.has(name))) ||
+    (isPromiseLesson &&
+      calls.has("new Promise") &&
+      calls.has("setTimeout")) ||
+    (isThenChainLesson &&
+      members.has("then") &&
+      members.has("catch") &&
+      members.has("finally")) ||
+    (isAsyncAwaitLesson &&
+      nodeTypes.has("AwaitExpression") &&
+      kinds.has("async")) ||
+    (isFetchLesson &&
+      calls.has("fetch") &&
+      nodeTypes.has("AwaitExpression") &&
+      members.has("json")) ||
+    (isRestApiLesson &&
+      properties.has("method") &&
+      [...strings].some((method) =>
+        ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(method),
+      )) ||
+    (isAsyncErrorLesson &&
+      nodeTypes.has("AwaitExpression") &&
+      nodeTypes.has("CatchClause")) ||
+    (isResponseLesson &&
+      calls.has("Array.isArray") &&
+      members.has("map") &&
+      members.has("filter")) ||
+    (isDebuggingLesson &&
+      operators.has("+") &&
+      operators.has("/") &&
+      [...computedFunctions].some((name) => calls.has(name)));
+  const enoughStaticPrints =
+    lesson.concept === "console.log" &&
+    consoleLogCount >= normalizeOutput(lesson.expectedOutput).split("\n").length;
+  const calledFunctionWithOutput =
+    [...declaredFunctions].some((name) => calls.has(name)) && consoleLogCount > 0;
+  const meaningfulSolution =
+    dynamicConsoleOutput ||
+    meaningfulConditional ||
+    meaningfulSwitch ||
+    loopWithUsedVariable ||
+    enoughStaticPrints ||
+    calledFunctionWithOutput ||
+    ((isTimerLesson ||
+      isAsyncOrderLesson ||
+      isEventLoopLesson ||
+      isPromiseLesson ||
+      isThenChainLesson) &&
+      consoleLogCount > 0);
+  const usesComputedOutput =
+    computedConsoleOutput ||
+    [...computedVariables].some((name) => consoleOutputIdentifiers.has(name)) ||
+    [...computedFunctions].some((name) => consoleOutputIdentifiers.has(name));
+  const requiresComputedOutput =
+    /n[aã]o.{0,80}(?:diretamente|fix[oa]|no c[oó]digo)/i.test(
+      lesson.challenge,
+    );
+  const topicStructure = !(
+    (lesson.level === 1 &&
+      title === "operadores aritméticos" &&
+      !["*", "%", "/"].every((operator) => operators.has(operator))) ||
+    (lesson.level === 1 &&
+      title === "operadores de atribuição" &&
+      !["+=", "-=", "*="].every((operator) => operators.has(operator))) ||
+    (lesson.level === 1 &&
+      title === "entrada e saída" &&
+      !(
+        calls.has("Number") &&
+        calls.has("Number.isFinite") &&
+        operators.has("&&") &&
+        operators.has(">") &&
+        usesComputedOutput
+      )) ||
+    (lesson.level === 2 && title === "condicional composta" && !nestedIfs) ||
+    (isLocalStorageLesson &&
+      !(calls.has("localStorage.setItem") && calls.has("localStorage.getItem"))) ||
+    (isSessionStorageLesson &&
+      !(
+        calls.has("sessionStorage.setItem") &&
+        calls.has("sessionStorage.getItem") &&
+        calls.has("Number")
+      )) ||
+    (isTimerLesson &&
+      !(calls.has("setInterval") && calls.has("clearInterval"))) ||
+    (isAsyncOrderLesson && !calls.has("setTimeout")) ||
+    (isEventLoopLesson &&
+      !(calls.has("setTimeout") && calls.has("queueMicrotask"))) ||
+    (isSynchronousLesson &&
+      !(
+        declaredFunctions.size > 0 &&
+        [...declaredFunctions].some((name) => calls.has(name))
+      )) ||
+    (isCallStackLesson &&
+      !(
+        declaredFunctions.size >= 3 &&
+        [...declaredFunctions].some((name) => calls.has(name))
+      )) ||
+    (isPromiseLesson &&
+      !(calls.has("new Promise") && calls.has("setTimeout"))) ||
+    (isThenChainLesson &&
+      !(members.has("then") && members.has("catch") && members.has("finally"))) ||
+    (isAsyncAwaitLesson &&
+      !(nodeTypes.has("AwaitExpression") && kinds.has("async"))) ||
+    (isFetchLesson &&
+      !(
+        calls.has("fetch") &&
+        nodeTypes.has("AwaitExpression") &&
+        members.has("json")
+      )) ||
+    (isRestApiLesson &&
+      !(
+        properties.has("method") &&
+        [...strings].some((method) =>
+          ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(method),
+        )
+      )) ||
+    (isAsyncErrorLesson &&
+      !(nodeTypes.has("AwaitExpression") && nodeTypes.has("CatchClause"))) ||
+    (isResponseLesson &&
+      !(
+        calls.has("Array.isArray") &&
+        members.has("map") &&
+        members.has("filter")
+      )) ||
+    (isDebuggingLesson &&
+      !(
+        operators.has("+") &&
+        operators.has("/") &&
+        [...computedFunctions].some((name) => calls.has(name))
+      ))
+  );
+  if (lesson.megaProject) {
+    const hasCatalogAndProgress =
+      nodeTypes.has("ArrayExpression") && nodeTypes.has("ObjectExpression");
+    const hasDomInterface =
+      (calls.has("document.createElement") ||
+        calls.has("document.querySelector")) &&
+      calls.has("addEventListener");
+    const hasPersistence =
+      calls.has("localStorage.setItem") &&
+      calls.has("JSON.stringify") &&
+      calls.has("JSON.parse");
+    const hasAsyncData =
+      (calls.has("fetch") ||
+        calls.has("requisitarTeste") ||
+        calls.has("requisitar")) &&
+      (nodeTypes.has("AwaitExpression") || kinds.has("async"));
+    const hasSearchAndFunctions =
+      members.has("filter") &&
+      (nodeTypes.has("FunctionDeclaration") ||
+        nodeTypes.has("ArrowFunctionExpression"));
+    return (
+      hasCatalogAndProgress &&
+      hasDomInterface &&
+      hasPersistence &&
+      hasAsyncData &&
+      hasSearchAndFunctions
+    );
+  }
+  if (lesson.project) {
+    const hasLoop =
+      [
+        "ForStatement",
+        "ForInStatement",
+        "ForOfStatement",
+        "WhileStatement",
+        "DoWhileStatement",
+      ].some((type) => nodeTypes.has(type)) && loopWithUsedVariable;
+    const hasFunction =
+      nodeTypes.has("FunctionDeclaration") ||
+      nodeTypes.has("FunctionExpression") ||
+      nodeTypes.has("ArrowFunctionExpression");
+    const hasNumberConversion = [...calls].some(
+      (name) => name === "Number" || name.startsWith("Number."),
+    );
+    const projectStructure = {
+      1:
+        hasNumberConversion &&
+        operators.has("&&") &&
+        nodeTypes.has("TemplateLiteral") &&
+        [...operators].some((operator) =>
+          ["===", "!==", ">", "<", ">=", "<="].includes(operator),
+        ),
+      2:
+        nodeTypes.has("ArrayExpression") &&
+        nodeTypes.has("IfStatement") &&
+        hasLoop,
+      3: hasFunction && nodeTypes.has("ReturnStatement"),
+      4:
+        nodeTypes.has("ArrayExpression") &&
+        nodeTypes.has("ObjectExpression") &&
+        members.has("filter") &&
+        (members.has("find") || members.has("includes")),
+      5: nodeTypes.has("ImportExpression") && members.has("filter"),
+      6:
+        nodeTypes.has("ClassDeclaration") &&
+        kinds.has("class-extends") &&
+        nodeTypes.has("PrivateIdentifier"),
+      7:
+        (calls.has("document.createElement") ||
+          calls.has("document.querySelector")) &&
+        members.has("addEventListener") &&
+        calls.has("localStorage.setItem"),
+      8:
+        (calls.has("fetch") ||
+          calls.has("requisitarTeste") ||
+          calls.has("requisitar")) &&
+        (nodeTypes.has("AwaitExpression") || kinds.has("async")) &&
+        nodeTypes.has("CatchClause") &&
+        members.has("json"),
+    }[lesson.level as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8];
+    if (!projectStructure) return false;
+  }
+  const requiresLoop =
+    lesson.concept.replaceAll("\\", "") === "for" ||
+    lesson.concept === "while" ||
+    lesson.concept === "do";
+  const requiresNestedLoops = /laços aninhados|loops aninhados/i.test(
+    lesson.title,
+  );
+  const usesRequiredLoop =
+    loopWithUsedVariable ||
+    (allowsForEach && members.has("forEach") && dynamicConsoleOutput);
+  return (
+    required &&
+    topicStructure &&
+    meaningfulSolution &&
+    (!requiresComputedOutput ||
+      usesComputedOutput ||
+      usesRequiredLoop ||
+      meaningfulConditional ||
+      meaningfulSwitch) &&
+    (!requiresLoop || usesRequiredLoop) &&
+    (!requiresNestedLoops || nestedLoops)
+  );
 }

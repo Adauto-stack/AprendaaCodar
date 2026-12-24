@@ -82,10 +82,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "AprendeaCodar — Sua aventura em JavaScript" },
-      { name: "description", content: "Aprenda JavaScript do zero ao avançado em uma aventura com fases, desafios e editor de código." },
+      {
+        name: "description",
+        content:
+          "Aprenda JavaScript do zero ao avançado em uma aventura com fases, desafios e editor de código.",
+      },
       { name: "author", content: "AprendeaCodar" },
       { property: "og:title", content: "AprendeaCodar — Sua aventura em JavaScript" },
-      { property: "og:description", content: "Aprenda, pratique e evolua em JavaScript, uma fase de cada vez." },
+      {
+        property: "og:description",
+        content: "Aprenda, pratique e evolua em JavaScript, uma fase de cada vez.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -23,10 +23,9 @@ describe("validação de cadastro e login", () => {
     };
 
     expect(signupSchema.safeParse(input).success).toBe(false);
-    expect(
-      signupSchema.safeParse({ ...input, confirmPassword: input.password })
-        .success,
-    ).toBe(true);
+    expect(signupSchema.safeParse({ ...input, confirmPassword: input.password }).success).toBe(
+      true,
+    );
   });
 
   it("exige exatamente seis dígitos para confirmar o e-mail", () => {
@@ -36,13 +35,18 @@ describe("validação de cadastro e login", () => {
 
   it("identifica e normaliza login por usuário ou por e-mail", () => {
     expect(
-      parseLoginIdentifier(loginSchema.parse({
+      parseLoginIdentifier(
+        loginSchema.parse({
         identifier: "  Neto_dev ",
         password: "senha-segura",
-      }).identifier),
+        }).identifier,
+      ),
     ).toEqual({ type: "username", value: "neto_dev" });
     expect(
       parseLoginIdentifier(" NETO@EXAMPLE.COM "),
-    ).toEqual({ type: "email", value: "neto@example.com" });
+    ).toEqual({
+      type: "email",
+      value: "neto@example.com",
+    });
   });
 });

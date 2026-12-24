@@ -196,18 +196,26 @@ function parseProject(text: string, title: string): GuideProject {
 
   const starterMarker = 'Código inicial (opcional):';
   const requirementsMarker = '[REQUISITOS E ETAPAS]';
+  const environmentMarker = /Ambiente(?:\s*\/\s*preparação| de preparação| de execução)?:/i.exec(text)?.[0];
   const starterCode = text.includes(starterMarker)
     ? extractBetween(text, starterMarker, [requirementsMarker])
     : '';
   const environmentEnds = text.includes(starterMarker)
     ? [starterMarker]
     : [requirementsMarker];
+  const objectiveEndMarkers = [
+    ...(environmentMarker ? [environmentMarker] : []),
+    ...(text.includes(starterMarker) ? [starterMarker] : []),
+    requirementsMarker,
+  ];
   const requirementsEnd = '[SAÍDA ESPERADA]';
 
   return {
     title,
-    objective: extractBetween(text, '[OBJETIVO]', ['Ambiente / preparação:']),
-    environment: extractBetween(text, 'Ambiente / preparação:', environmentEnds),
+    objective: extractBetween(text, '[OBJETIVO]', objectiveEndMarkers),
+    environment: environmentMarker
+      ? extractBetween(text, environmentMarker, environmentEnds)
+      : '',
     requirements: extractBetween(text, requirementsMarker, [requirementsEnd]),
     starterCode,
     expectedOutput: extractBetween(text, requirementsEnd, [testsHeading]),
