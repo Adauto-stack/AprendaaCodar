@@ -37,3 +37,57 @@ para que o código chegue pelo SMTP configurado. O login não envia código.
 A página inicial apresenta a plataforma; **Vamos aprender** abre o painel da
 jornada. As lições exigem uma conta confirmada. O Laboratório permanece aberto
 para visitantes, sem login.
+
+## Deploy: Vercel + Render
+
+O app usa TanStack Start com SSR: a Vercel hospeda o app (incluindo as funções
+de renderização), o Render hospeda a API de login por nome de usuário, e o
+Supabase continua sendo o serviço de Auth e banco de dados. A chave
+`service_role` fica somente no Render.
+
+### 1. Render (API)
+
+Crie um projeto no Vercel primeiro para saber o domínio de produção. Depois, no
+Render, escolha **New > Blueprint**, conecte este repositório e use o arquivo
+[`render.yaml`](./render.yaml). O Blueprint pedirá estas variáveis em **Environment**:
+
+- `SUPABASE_URL`: URL do projeto em **Supabase > Project Settings > API**.
+- `SUPABASE_PUBLISHABLE_KEY`: chave publicável (ou a chave `anon` legada), no
+  mesmo painel.
+- `SUPABASE_SERVICE_ROLE_KEY`: chave `secret`/`service_role` do Supabase. Este
+  valor é secreto: digite-o somente no Render, nunca no Vercel ou no navegador.
+- `WEB_ORIGINS`: origens autorizadas separadas por vírgula, sem barra final,
+  por exemplo `https://seu-projeto.vercel.app,http://localhost:5173`.
+
+O endereço HTTPS criado pelo Render será usado como `VITE_BACKEND_URL`.
+
+### 2. Vercel (app)
+
+Importe o repositório na Vercel, mantenha o diretório raiz do app e o preset
+**TanStack Start**. Adicione estas variáveis em **Project Settings > Environment
+Variables** para Production, Preview e Development:
+
+- `VITE_SUPABASE_URL`: a mesma URL do projeto Supabase.
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: a mesma chave publicável do Supabase.
+- `VITE_BACKEND_URL`: URL HTTPS do serviço Render, sem barra final.
+
+Depois de alterar variáveis, faça um novo deploy. As variáveis com prefixo
+`VITE_` são públicas e não podem conter chaves secretas.
+
+### 3. URLs de autenticação no Supabase
+
+Em **Authentication > URL Configuration**, defina **Site URL** como o domínio
+de produção da Vercel e adicione em **Redirect URLs** os domínios Vercel usados
+em produção/preview e `http://localhost:5173/**` para desenvolvimento.
+Confirme também que **Confirm email** está ativo e que o template de cadastro
+usa `{{ .Token }}`.
+
+O botão Google agora usa o OAuth do próprio Supabase. Para habilitá-lo, configure
+Google em **Authentication > Sign In / Providers > Google** e informe o Client ID
+e o Client Secret do Google Cloud. O Supabase mostra nessa tela a URL de callback
+que também deve ser cadastrada no Google Cloud. O login por e-mail/senha e o
+código de confirmação não dependem dessa configuração.
+
+Por fim, execute uma vez o SQL de username indicado acima no SQL Editor do
+Supabase. No Render, inclua em `WEB_ORIGINS` cada domínio Vercel de preview que
+precisar fazer login; a API valida as origens exatamente.

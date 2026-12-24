@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: aprendeacodar-auth-api
+    runtime: node
+    buildCommand: npm ci --omit=dev
+    startCommand: node backend/server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: WEB_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

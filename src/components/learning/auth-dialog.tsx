@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,7 +8,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import {
   emailSchema,
   loginSchema,
@@ -17,7 +15,7 @@ import {
   signupSchema,
   verificationCodeSchema,
 } from "@/lib/auth-validation";
-import { signInWithUsername } from "@/lib/username-login.functions";
+import { loginWithUsername } from "@/lib/username-login-api";
 
 type AuthMode = "signup" | "login" | "forgot";
 const loginFailureMessage =
@@ -123,8 +121,9 @@ export function AuthDialog({
         });
         if (error) throw new Error(loginFailureMessage);
       } else {
-        const result = await signInWithUsername({
-          data: { username: identifier.value, password: input.password },
+        const result = await loginWithUsername({
+          username: identifier.value,
+          password: input.password,
         });
         if (!result.ok) throw new Error(loginFailureMessage);
         const { error } = await supabase.auth.setSession(result.session);
@@ -183,15 +182,15 @@ export function AuthDialog({
     }
   }
 
-  async function social(provider: "google" | "lovable") {
+  async function social() {
     setBusy(true);
     setMessage("");
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin,
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
       });
-      if (result.error) throw result.error;
-      if (!result.redirected) onOpenChange(false);
+      if (error) throw error;
     } catch (error) {
       setMessage(messageFor(error, "O acesso não foi concluído. Tente novamente."));
     } finally {
@@ -386,7 +385,7 @@ export function AuthDialog({
               variant="outline"
               disabled={busy}
               type="button"
-              onClick={() => social("google")}
+              onClick={social}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -407,16 +406,6 @@ export function AuthDialog({
                 />
               </svg>
               Continuar com Google
-            </Button>
-            <Button
-              variant="outline"
-              className="provider-button"
-              disabled={busy}
-              type="button"
-              onClick={() => social("lovable")}
-            >
-              <LovableMark />
-              Continuar com Lovable
             </Button>
           </>
         )}
