@@ -10,10 +10,9 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthDialog } from "@/components/learning/auth-dialog";
 import { Mascot } from "@/components/learning/mascot";
-import scene from "@/assets/aventura.png.asset.json";
 import { levels, totalLessons } from "@/lib/learning";
 
 const features = [
@@ -42,6 +41,38 @@ const features = [
 
 export function LandingPage() {
   const [authMode, setAuthMode] = useState<"signup" | "login" | null>(null);
+  const [pixelArtUrl, setPixelArtUrl] = useState<string>();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
+
+    async function loadPixelArt() {
+      const response = await fetch("/pixelart.svg", {
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to load pixel art: ${response.status}`);
+      }
+
+      const image = await response.blob();
+      objectUrl = URL.createObjectURL(
+        new Blob([image], { type: "image/png" }),
+      );
+      setPixelArtUrl(objectUrl);
+    }
+
+    loadPixelArt().catch((error: unknown) => {
+      if (!controller.signal.aborted) {
+        console.error("Failed to load landing page pixel art", error);
+      }
+    });
+
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, []);
 
   return (
     <div className="landing-page">
@@ -113,8 +144,8 @@ export function LandingPage() {
           <div className="landing-hero-art">
             <div className="landing-art-frame">
               <img
-                src={scene.url}
-                alt="Mundo pixel art da aventura AprendeaCodar"
+                src={pixelArtUrl}
+                alt="Mundo pixel art da aventura de codar"
                 fetchPriority="high"
               />
               <div className="landing-art-label">
