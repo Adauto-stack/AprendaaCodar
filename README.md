@@ -25,12 +25,16 @@ npm run dev
 
 ## Conteúdo da trilha
 
-As teorias, os enunciados, as dicas e as especificações dos projetos são
-carregados de
+Teorias, páginas de leitura, demonstrações práticas, saídas esperadas, testes,
+dicas e especificações dos projetos são carregados de
 [`Instrucoes/guia_javascript_8_niveis_completo.txt`](./Instrucoes/guia_javascript_8_niveis_completo.txt).
-Os exemplos executáveis continuam definidos junto da lógica da trilha em
-`src/lib/learning.ts`, para que cada demonstração e saída esperada funcionem
-no editor isolado.
+Nas fases e nos mini-projetos, a conclusão exige a saída do guia e a técnica
+ensinada na estrutura do código. A teoria longa é dividida em páginas, e cada
+demonstração aparece separadamente na etapa de prática. O mega projeto é
+interativo; seu roteiro de saída serve para comparação visual, e a conclusão
+confere os recursos principais do código. Projetos com DOM usam armazenamento
+temporário em memória no editor isolado; requisições externas devem ser
+simuladas.
 
 ## Cadastro e login
 

@@ -1,5 +1,6 @@
 import { parse } from 'acorn';
 import { simple } from 'acorn-walk';
+export type SandboxStorageState = { localStorage: Record<string, string>; sessionStorage: Record<string, string> };
 /** Insert a time guard in loops and functions for accidental runaway DOM code. */
 export function instrumentCode(code:string) {
  const ast=parse(code,{ecmaVersion:'latest',allowAwaitOutsideFunction:true});
@@ -8,20 +9,30 @@ export function instrumentCode(code:string) {
  simple(ast,{ForStatement:guard,ForInStatement:guard,ForOfStatement:guard,WhileStatement:guard,DoWhileStatement:guard,FunctionDeclaration:guard,FunctionExpression:guard,ArrowFunctionExpression:guard});
  return edits.sort((a,b)=>b.at-a.at).reduce((result,e)=>result.slice(0,e.at)+e.text+result.slice(e.at),code);
 }
-export function sandboxDocument(code:string,runId:string,dom:boolean) {
+export function sandboxDocument(code:string,runId:string,dom:boolean,storageState:SandboxStorageState={localStorage:{},sessionStorage:{}}) {
  const guarded=dom?instrumentCode(code):code;
  const program=`const __start=Date.now();function __guard(){if(Date.now()-__start>800)throw new Error("Tempo limite: revise sua repetição.");}\n${guarded}`;
- const payload=JSON.stringify({program,runId,dom}).replace(/</g,'\\u003c');
- return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src data:; style-src 'unsafe-inline'; img-src data:"><style>body{font-family:system-ui;padding:20px;color:#29223f;background:#faf8ff}button{padding:10px 16px;border:1px solid #c9bde8;border-radius:6px}</style></head><body><script>
+ const payload=JSON.stringify({program,runId,dom,storageState}).replace(/</g,'\\u003c');
+ return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data:; worker-src blob:; connect-src data:; style-src 'unsafe-inline'; img-src data:"><style>body{font-family:system-ui;padding:20px;color:#29223f;background:#faf8ff}button{padding:10px 16px;border:1px solid #c9bde8;border-radius:6px}</style></head><body><script>
 const config=${payload};
 const lines=[];
 const format=(value)=>typeof value==='string'?value:typeof value==='object'?JSON.stringify(value):String(value);
-const send=(error)=>parent.postMessage({type:'code-result',runId:config.runId,lines,error:error||null},'*');
+const send=(error,storageState)=>parent.postMessage({type:'code-result',runId:config.runId,lines,error:error||null,storageState},'*');
 if(config.dom){
  const output=(...args)=>{if(lines.length>=200)throw new Error('Limite de saída atingido.');lines.push(args.map(format).join(' '));};
  const scopedConsole={log:output,info:output,warn:output,error:output};
+ const memoryStorage=(initial)=>{const values=new Map(Object.entries(initial||{}));return {get length(){return values.size;},key:index=>[...values.keys()][index]??null,getItem:key=>values.has(String(key))?values.get(String(key)):null,setItem:(key,value)=>{values.set(String(key),String(value));},removeItem:key=>{values.delete(String(key));},clear:()=>{values.clear();},snapshot:()=>Object.fromEntries(values)};};
+ const local=memoryStorage(config.storageState.localStorage);
+ const session=memoryStorage(config.storageState.sessionStorage);
+ const activeTimers=new Map();
+ let timerError=null;
+ const trackedSetTimeout=(callback,delay=0,...args)=>{const id=window.setTimeout(()=>{try{callback(...args);}catch(error){timerError=error;}finally{activeTimers.delete(id);}},delay);activeTimers.set(id,'timeout');return id;};
+ const trackedSetInterval=(callback,delay=0,...args)=>{const id=window.setInterval(()=>{try{callback(...args);}catch(error){timerError=error;window.clearInterval(id);activeTimers.delete(id);}},delay);activeTimers.set(id,'interval');return id;};
+ const trackedClearTimeout=id=>{window.clearTimeout(id);activeTimers.delete(id);};
+ const trackedClearInterval=id=>{window.clearInterval(id);activeTimers.delete(id);};
+ const settleTimers=async()=>{const deadline=Date.now()+1500;while(activeTimers.size&&Date.now()<deadline)await new Promise(resolve=>window.setTimeout(resolve,10));if(activeTimers.size){activeTimers.forEach((kind,id)=>kind==='interval'?window.clearInterval(id):window.clearTimeout(id));activeTimers.clear();throw new Error('A atividade assíncrona excedeu o limite de execução.');}await Promise.resolve();if(timerError)throw timerError;};
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
- new AsyncFunction('console',config.program)(scopedConsole).then(()=>send()).catch(error=>send(error.message));
+ new AsyncFunction('console','localStorage','sessionStorage','setTimeout','clearTimeout','setInterval','clearInterval',config.program)(scopedConsole,local,session,trackedSetTimeout,trackedClearTimeout,trackedSetInterval,trackedClearInterval).then(settleTimers).then(()=>send(null,{localStorage:local.snapshot(),sessionStorage:session.snapshot()})).catch(error=>send(error.message,{localStorage:local.snapshot(),sessionStorage:session.snapshot()}));
 }else{
  const workerSource='const lines=[];const format='+format.toString()+';const output=(...args)=>{if(lines.length>=200)throw new Error("Limite de saída atingido.");lines.push(args.map(format).join(" "));};onmessage=async(event)=>{try{const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;await new AsyncFunction("console",event.data)({log:output,info:output,warn:output,error:output});postMessage({lines});}catch(error){postMessage({lines,error:error.message});}};';
  const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));

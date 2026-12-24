@@ -1,15 +1,32 @@
 import learningGuide from '../../Instrucoes/guia_javascript_8_niveis_completo.txt?raw';
 
+export type PracticeExample = {
+  title: string;
+  code: string;
+  explanation: string;
+  expectedOutput: string;
+  experiment?: string;
+};
+
 export type GuideLesson = {
   title: string;
   theory: string;
+  theorySections: string[];
+  examples: PracticeExample[];
   challenge: string;
+  expectedOutput: string;
+  additionalTests: string;
   hint: string;
 };
 
 export type GuideProject = {
   title: string;
   objective: string;
+  environment: string;
+  requirements: string;
+  starterCode: string;
+  expectedOutput: string;
+  tests: string;
   hint: string;
 };
 
@@ -24,29 +41,33 @@ export type GuideLevel = {
 export type GuideFinalProject = {
   objective: string;
   specification: string;
+  expectedOutput: string;
+  tests: string;
   hint: string;
 };
 
-function normalizeText(text: string) {
+function cleanText(text: string) {
   return text
-    .replace(/^\s*[-=#]{3,}\s*$/gm, '')
-    .replace(/\s+/g, ' ')
+    .replace(/\r\n?/g, '\n')
+    .replace(/^[ \t]*[-=#]{3,}[ \t]*$/gm, '')
     .trim();
 }
 
-function extractSection(text: string, startMarker: string, endMarker: string) {
+function extractBetween(text: string, startMarker: string, endMarkers: string[]) {
   const start = text.indexOf(startMarker);
   if (start < 0) {
     throw new Error(`O guia não contém a seção "${startMarker}".`);
   }
 
   const contentStart = start + startMarker.length;
-  const end = text.indexOf(endMarker, contentStart);
-  if (end < 0) {
-    throw new Error(`O guia não contém a seção seguinte "${endMarker}".`);
+  const ends = endMarkers
+    .map((marker) => text.indexOf(marker, contentStart))
+    .filter((index) => index >= 0);
+  if (!ends.length) {
+    throw new Error(`O guia não contém o encerramento da seção "${startMarker}".`);
   }
 
-  const content = normalizeText(text.slice(contentStart, end));
+  const content = cleanText(text.slice(contentStart, Math.min(...ends)));
   if (!content) {
     throw new Error(`A seção "${startMarker}" está vazia no guia.`);
   }
@@ -54,18 +75,145 @@ function extractSection(text: string, startMarker: string, endMarker: string) {
   return content;
 }
 
-function extractSectionToEnd(text: string, startMarker: string) {
+function extractToEnd(text: string, startMarker: string) {
   const start = text.indexOf(startMarker);
   if (start < 0) {
     throw new Error(`O guia não contém a seção "${startMarker}".`);
   }
 
-  const content = normalizeText(text.slice(start + startMarker.length));
+  const content = cleanText(text.slice(start + startMarker.length));
   if (!content) {
     throw new Error(`A seção "${startMarker}" está vazia no guia.`);
   }
 
   return content;
+}
+
+function splitLongParagraph(paragraph: string, limit: number) {
+  if (paragraph.length <= limit) return [paragraph];
+
+  const sentences = paragraph.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÀÂÊÔÃÕÇ0-9])/u);
+  if (sentences.length === 1) return [paragraph];
+
+  const chunks: string[] = [];
+  let current = '';
+  for (const sentence of sentences) {
+    if (current && current.length + sentence.length + 1 > limit) {
+      chunks.push(current);
+      current = '';
+    }
+    current = current ? `${current} ${sentence}` : sentence;
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+function splitTheoryIntoSections(theory: string) {
+  const paragraphs = cleanText(theory)
+    .split(/\n\s*\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .flatMap((paragraph) => splitLongParagraph(paragraph, 850));
+
+  if (!paragraphs.length) {
+    throw new Error('Uma aula do guia está sem teoria.');
+  }
+
+  const sections: string[] = [];
+  let current = '';
+  for (const paragraph of paragraphs) {
+    if (current && current.length + paragraph.length + 2 > 1100) {
+      sections.push(current);
+      current = '';
+    }
+    current = current ? `${current}\n\n${paragraph}` : paragraph;
+  }
+  if (current) sections.push(current);
+  return sections;
+}
+
+function parseExamples(text: string): PracticeExample[] {
+  const headings = [...text.matchAll(/^[ \t]*Exemplo[ \t]+\d+[ \t]+—[ \t]+([^\r\n]+)[ \t]*$/gm)];
+  if (!headings.length) {
+    throw new Error('Uma aula do guia está sem demonstração prática.');
+  }
+
+  return headings.map((heading, index) => {
+    const start = heading.index! + heading[0].length;
+    const end = headings[index + 1]?.index ?? text.length;
+    const exampleText = text.slice(start, end);
+    const explanationMarker = 'Entenda o código:';
+    const resultMarker = 'Resultado do exemplo:';
+    const experimentMarker = 'Experimente:';
+    const experimentExists = exampleText.includes(experimentMarker);
+    const expectedOutputEnd = experimentExists ? experimentMarker : '';
+    const expectedOutput = expectedOutputEnd
+      ? extractBetween(exampleText, resultMarker, [expectedOutputEnd])
+      : extractToEnd(exampleText, resultMarker);
+
+    return {
+      title: heading[1]!.trim(),
+      code: extractBetween(exampleText, 'Código:', [explanationMarker]),
+      explanation: extractBetween(exampleText, explanationMarker, [resultMarker]),
+      expectedOutput,
+      ...(experimentExists
+        ? { experiment: extractToEnd(exampleText, experimentMarker) }
+        : {}),
+    };
+  });
+}
+
+function parseLesson(text: string, title: string): GuideLesson {
+  const theory = extractBetween(text, '[1. TEORIA]', ['[2. DEMONSTRAÇÃO PRÁTICA]']);
+  const practical = extractBetween(text, '[2. DEMONSTRAÇÃO PRÁTICA]', ['[3. DESAFIO]']);
+  const challenge = extractBetween(text, '[3. DESAFIO]', ['[SAÍDA ESPERADA]']);
+  const testsMarker = 'Testes adicionais (em execuções separadas):';
+  const hasAdditionalTests = text.includes(testsMarker);
+  const expectedOutput = hasAdditionalTests
+    ? extractBetween(text, '[SAÍDA ESPERADA]', [testsMarker])
+    : extractBetween(text, '[SAÍDA ESPERADA]', ['[4. DICA]']);
+
+  return {
+    title,
+    theory,
+    theorySections: splitTheoryIntoSections(theory),
+    examples: parseExamples(practical),
+    challenge,
+    expectedOutput,
+    additionalTests: hasAdditionalTests
+      ? extractBetween(text, testsMarker, ['[4. DICA]'])
+      : '',
+    hint: extractToEnd(text, '[4. DICA]'),
+  };
+}
+
+function parseProject(text: string, title: string): GuideProject {
+  const testsHeading = /\[TESTES[^\]]*\]/.exec(text)?.[0];
+  const hintHeading = '[DICA DO MINI-PROJETO]';
+  if (!testsHeading) {
+    throw new Error(`O mini-projeto "${title}" está sem testes e critérios.`);
+  }
+
+  const starterMarker = 'Código inicial (opcional):';
+  const requirementsMarker = '[REQUISITOS E ETAPAS]';
+  const starterCode = text.includes(starterMarker)
+    ? extractBetween(text, starterMarker, [requirementsMarker])
+    : '';
+  const environmentEnds = text.includes(starterMarker)
+    ? [starterMarker]
+    : [requirementsMarker];
+  const requirementsEnd = '[SAÍDA ESPERADA]';
+
+  return {
+    title,
+    objective: extractBetween(text, '[OBJETIVO]', ['Ambiente / preparação:']),
+    environment: extractBetween(text, 'Ambiente / preparação:', environmentEnds),
+    requirements: extractBetween(text, requirementsMarker, [requirementsEnd]),
+    starterCode,
+    expectedOutput: extractBetween(text, requirementsEnd, [testsHeading]),
+    tests: extractBetween(text, testsHeading, [hintHeading]),
+    hint: extractToEnd(text, hintHeading),
+  };
 }
 
 function parseLevel(
@@ -76,71 +224,70 @@ function parseLevel(
   end: number,
 ): GuideLevel {
   const text = source.slice(start, end);
-  const lessonMatches = [...text.matchAll(/^[ \t]*AULA[ \t]+(\d+)[ \t]+—[ \t]+([^\r\n]+)[ \t]*$/gm)];
-  const projectMatch = /MINI-PROJETO DO NÍVEL:[ \t]*([^\r\n]+)/.exec(text);
+  const lessonHeadings = [
+    ...text.matchAll(/^[ \t]*AULA[ \t]+\d+[ \t]+—[ \t]+([^\r\n]+)[ \t]*$/gm),
+  ];
+  const projectHeading = /^MINI-PROJETO DO NÍVEL:[ \t]*([^\r\n]+)/m.exec(text);
 
-  if (!lessonMatches.length || !projectMatch || projectMatch.index === undefined) {
+  if (!lessonHeadings.length || !projectHeading || projectHeading.index === undefined) {
     throw new Error(`O nível ${id} está sem aulas ou mini-projeto no guia.`);
   }
 
-  const lessons = lessonMatches.map((match, index) => {
-    const headingStart = match.index;
-    const contentStart = headingStart + match[0].length;
-    const nextLessonStart = lessonMatches[index + 1]?.index ?? projectMatch.index;
-    const lessonText = text.slice(contentStart, nextLessonStart);
-
-    return {
-      title: match[2]!.trim(),
-      theory: extractSection(lessonText, '[1. TEORIA]', '[2. DEMONSTRAÇÃO PRÁTICA]'),
-      challenge: extractSection(lessonText, '[3. DESAFIO]', '[4. DICA]'),
-      hint: extractSectionToEnd(lessonText, '[4. DICA]'),
-    };
+  const lessons = lessonHeadings.map((heading, index) => {
+    const contentStart = heading.index! + heading[0].length;
+    const contentEnd = lessonHeadings[index + 1]?.index ?? projectHeading.index!;
+    return parseLesson(text.slice(contentStart, contentEnd), heading[1]!.trim());
   });
 
-  const projectText = text.slice(projectMatch.index);
   const overviewStart = text.indexOf('CONTEÚDO DO NÍVEL');
-  const firstLessonStart = lessonMatches[0]!.index;
   const overview =
     overviewStart < 0
       ? ''
-      : normalizeText(text.slice(overviewStart + 'CONTEÚDO DO NÍVEL'.length, firstLessonStart));
+      : cleanText(
+          text.slice(overviewStart + 'CONTEÚDO DO NÍVEL'.length, lessonHeadings[0]!.index),
+        );
 
   return {
     id,
     title: title.trim(),
     overview,
     lessons,
-    project: {
-      title: projectMatch[1]!.trim(),
-      objective: extractSection(projectText, '[OBJETIVO]', '[DICA DO MINI-PROJETO]'),
-      hint: extractSectionToEnd(projectText, '[DICA DO MINI-PROJETO]'),
-    },
+    project: parseProject(
+      text.slice(projectHeading.index),
+      projectHeading[1]!.trim(),
+    ),
   };
 }
 
 function parseGuide(source: string) {
-  const levelMatches = [...source.matchAll(/^NÍVEL[ \t]+(\d+)[ \t]+—[ \t]+([^\r\n]+)$/gm)];
-  const finalProjectMatch = /^PROJETO GERAL[ \t]+—/m.exec(source);
+  const levelHeadings = [...source.matchAll(/^NÍVEL[ \t]+(\d+)[ \t]+—[ \t]+([^\r\n]+)$/gm)];
+  const finalProjectHeading = /^PROJETO GERAL[ \t]+—/m.exec(source);
 
-  if (!levelMatches.length || finalProjectMatch?.index === undefined) {
+  if (!levelHeadings.length || finalProjectHeading?.index === undefined) {
     throw new Error('O guia precisa conter os níveis e o projeto geral.');
   }
 
-  const levels = levelMatches.map((match, index) => {
-    const start = match.index;
-    const nextLevelStart = levelMatches[index + 1]?.index ?? finalProjectMatch.index;
-    return parseLevel(source, Number(match[1]), match[2]!, start, nextLevelStart);
+  const levels = levelHeadings.map((heading, index) => {
+    const start = heading.index!;
+    const end = levelHeadings[index + 1]?.index ?? finalProjectHeading.index!;
+    return parseLevel(source, Number(heading[1]), heading[2]!, start, end);
   });
 
-  const finalProjectText = source.slice(finalProjectMatch.index);
-  const checklistMarker = 'CHECKLIST — PREPARAÇÃO PARA TYPESCRIPT';
+  const finalProjectText = source.slice(finalProjectHeading.index);
+  const testsHeading = /\[(?:TESTES|CRITÉRIOS)[^\]]*\]/.exec(finalProjectText)?.[0];
+  const checklistHeading = 'CHECKLIST — PREPARAÇÃO PARA TYPESCRIPT';
+  if (!testsHeading) {
+    throw new Error('O projeto geral está sem testes e critérios de conclusão.');
+  }
 
   return {
     levels,
     finalProject: {
-      objective: extractSection(finalProjectText, '[OBJETIVO]', '[ESPECIFICAÇÃO E ETAPAS]'),
-      specification: extractSection(finalProjectText, '[ESPECIFICAÇÃO E ETAPAS]', checklistMarker),
-      hint: extractSection(finalProjectText, 'DICA DO PROJETO GERAL', checklistMarker),
+      objective: extractBetween(finalProjectText, '[OBJETIVO]', ['[ESPECIFICAÇÃO E ETAPAS]']),
+      specification: extractBetween(finalProjectText, '[ESPECIFICAÇÃO E ETAPAS]', ['[SAÍDA ESPERADA]']),
+      expectedOutput: extractBetween(finalProjectText, '[SAÍDA ESPERADA]', [testsHeading]),
+      tests: extractBetween(finalProjectText, testsHeading, ['[DICA DO PROJETO GERAL]']),
+      hint: extractBetween(finalProjectText, '[DICA DO PROJETO GERAL]', [checklistHeading]),
     } satisfies GuideFinalProject,
   };
 }

@@ -120,10 +120,14 @@ function LessonContent({
   completeLesson: CompleteLesson;
 }) {
   const [stageState, setStageState] = useState({ lessonId: lesson.id, index: 0 });
+  const [theoryPageState, setTheoryPageState] = useState({ lessonId: lesson.id, index: 0 });
   const [passedLessonId, setPassedLessonId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const stage = stageState.lessonId === lesson.id ? stageState.index : 0;
+  const theoryPageIndex = theoryPageState.lessonId === lesson.id ? theoryPageState.index : 0;
+  const theorySections = lesson.theorySections.length ? lesson.theorySections : [lesson.theory];
+  const theoryPage = Math.min(theoryPageIndex, theorySections.length - 1);
   const passed = passedLessonId === lesson.id;
   const level = levels.find((item) => item.id === lesson.level)!;
   const lessonIndex = lessons.findIndex((item) => item.id === lesson.id);
@@ -134,6 +138,10 @@ function LessonContent({
 
   function changeStage(index: number) {
     setStageState({ lessonId: lesson.id, index });
+  }
+
+  function changeTheoryPage(index: number) {
+    setTheoryPageState({ lessonId: lesson.id, index });
   }
 
   async function finishLesson() {
@@ -201,14 +209,37 @@ function LessonContent({
             <span className="lesson-section-icon"><BookOpen size={18} /></span>
             <div><span className="eyebrow">ENTENDA O CONCEITO</span><h2>Primeiro, a ideia.</h2></div>
           </div>
-          <p className="lesson-theory">{lesson.theory}</p>
+          <div className="lesson-theory" aria-live="polite">
+            <p>{theorySections[theoryPage]}</p>
+          </div>
+          {theorySections.length > 1 && (
+            <nav className="lesson-stage-actions theory-pagination" aria-label="Páginas da teoria">
+              <button
+                className="lesson-stage-back"
+                disabled={theoryPage === 0}
+                onClick={() => changeTheoryPage(theoryPage - 1)}
+                type="button"
+              >
+                <ArrowLeft size={15} /> Anterior
+              </button>
+              <span>Página {theoryPage + 1} de {theorySections.length}</span>
+              <button
+                className="lesson-stage-back"
+                disabled={theoryPage === theorySections.length - 1}
+                onClick={() => changeTheoryPage(theoryPage + 1)}
+                type="button"
+              >
+                Próxima <ArrowRight size={15} />
+              </button>
+            </nav>
+          )}
           <div className="mentor-tip">
             <Mascot className="lesson-mascot" alt="Neto, mascote da aventura" />
             <div><strong>Dica do Neto</strong><p>Antes de executar, tente prever o resultado. Pensar passo a passo é um superpoder de quem programa!</p></div>
           </div>
           <div className="lesson-stage-actions">
-            <span>Leia a teoria antes de avançar.</span>
-            <button className="arcade-button" onClick={() => changeStage(1)} type="button">
+            <span>{theoryPage === theorySections.length - 1 ? 'Você terminou a teoria.' : 'Leia todas as páginas da teoria.'}</span>
+            <button className="arcade-button" disabled={theoryPage !== theorySections.length - 1} onClick={() => changeStage(1)} type="button">
               Avançar para a prática <ArrowRight size={16} />
             </button>
           </div>
@@ -222,11 +253,30 @@ function LessonContent({
             <div><span className="eyebrow">DO CONCEITO AO CÓDIGO</span><h2>Agora, veja na prática.</h2></div>
           </div>
           <p className="lesson-detail">{lesson.detail}</p>
-          <div className="lesson-example">
-            <div className="lesson-example-bar"><span>EXEMPLO.JS</span><span>JAVASCRIPT</span></div>
-            <pre><code>{lesson.example}</code></pre>
-          </div>
-          <div className="example-result"><Check size={15} /><span>Resultado esperado</span><code>{lesson.expected}</code></div>
+          {lesson.projectEnvironment && (
+            <div className="project-environment">
+              <strong>Ambiente e preparação</strong>
+              <p style={{ whiteSpace: 'pre-line' }}>{lesson.projectEnvironment}</p>
+              {lesson.starter.trim() && <p>O código inicial opcional estará disponível no editor do desafio.</p>}
+            </div>
+          )}
+          {lesson.examples.length ? lesson.examples.map((example, index) => (
+            <article className="lesson-example-card" key={`${lesson.id}-${index}`}>
+              <h3>{example.title}</h3>
+              <div className="lesson-example">
+                <div className="lesson-example-bar"><span>EXEMPLO {String(index + 1).padStart(2, '0')}.JS</span><span>JAVASCRIPT</span></div>
+                <pre><code>{example.code}</code></pre>
+              </div>
+              <p className="example-explanation">{example.explanation}</p>
+              <div className="example-result"><Check size={15} /><span>Resultado do exemplo</span><pre><code>{example.expectedOutput}</code></pre></div>
+              {example.experiment && <p className="example-experiment"><strong>Experimente:</strong> {example.experiment}</p>}
+            </article>
+          )) : (
+            <div className="project-environment">
+              <strong>Preparação do mini-projeto</strong>
+              <p>Leia o objetivo e o ambiente. Depois, use o código inicial do editor para construir sua solução.</p>
+            </div>
+          )}
           <div className="lesson-stage-actions">
             <button className="lesson-stage-back" onClick={() => changeStage(0)} type="button">
               <ArrowLeft size={15} /> Voltar à teoria
@@ -244,7 +294,20 @@ function LessonContent({
             <span className="lesson-section-icon"><Sparkles size={18} /></span>
             <div><span className="eyebrow">{lesson.megaProject ? 'GRANDE MISSÃO FINAL' : lesson.project ? 'MISSÃO FINAL DO NÍVEL' : 'HORA DE JOGAR'}</span><h2>{lesson.megaProject ? 'Mega projeto' : lesson.project ? 'Mini-projeto' : 'Sua vez de codar.'}</h2></div>
           </div>
-          <p className="lesson-detail">{lesson.challenge}</p>
+          <div className="lesson-detail" style={{ whiteSpace: 'pre-line' }}>{lesson.challenge}</div>
+          {lesson.expectedOutput && (
+            <details className="challenge-hint challenge-expected">
+              <summary>Saída esperada</summary>
+              <pre><code>{lesson.expectedOutput}</code></pre>
+              {lesson.megaProject && <p>Este roteiro descreve estados da aplicação interativa. Compare-os no mini navegador; a conclusão também verifica os principais recursos usados no código.</p>}
+            </details>
+          )}
+          {lesson.additionalTests && (
+            <details className="challenge-hint challenge-additional-tests">
+              <summary>Testes adicionais</summary>
+              <p>{lesson.additionalTests}</p>
+            </details>
+          )}
           <details className="challenge-hint">
             <summary><Lightbulb size={16} /> Precisa de uma dica?</summary>
             <p>{lesson.hint}</p>
@@ -255,7 +318,7 @@ function LessonContent({
           <CodeEditor
             key={lesson.id}
             initialCode={lesson.starter}
-            dom={lesson.level === 7}
+            dom={lesson.level >= 7}
             onResult={(code, output, error) => setPassedLessonId(!error && validateResult(lesson, code, output) ? lesson.id : null)}
           />
           {passed && !completed && (
