@@ -1,5 +1,6 @@
 import curriculum from './curriculum.json';
-export type Lesson = { id: number; level: number; number: number; title: string; detail: string; theory: string; example: string; expected: string; challenge: string; starter: string; concept: string; project: boolean };
+import { curriculumSource } from './curriculum-source';
+export type Lesson = { id: number; level: number; number: number; title: string; detail: string; theory: string; example: string; expected: string; challenge: string; hint: string; starter: string; concept: string; project: boolean; megaProject?: boolean };
 // Each recipe demonstrates the named topic with deterministic output.
 const recipes: [string, string, string][][] = [
 [
@@ -108,21 +109,18 @@ const recipes: [string, string, string][][] = [
 ['const resposta = await fetch(\'data:application/json,{"nome":"Neto"}\');\nconst jogador = await resposta.json();\nconsole.log(jogador.nome);','Neto','json'],
 ],
 ];
-const contexts = [
-'Um programa é uma sequência de instruções. Antes de escrever, identifique os dados de entrada, a transformação e o resultado esperado. JavaScript executa essas instruções no navegador ou em ambientes como o Node.js.',
-'O fluxo de execução escolhe caminhos e repete ações. Pense primeiro na condição de parada e nos casos de borda: zero, um valor abaixo do limite e um valor exatamente no limite.',
-'Funções dão um nome a uma tarefa. Separe entradas (parâmetros), processamento e saída (return). Uma função que retorna um valor pode ser combinada com outras sem repetir lógica.',
-'Arrays guardam listas ordenadas; objetos representam entidades com propriedades. Escolha a operação de acordo com a pergunta: transformar, filtrar, localizar ou acumular.',
-'JavaScript moderno reduz repetição sem mudar a lógica do programa. Observe referências, valores ausentes e a diferença entre criar uma cópia e alterar o objeto original.',
-'Uma classe reúne estado e comportamento. Modele responsabilidades pequenas: quais dados pertencem ao objeto e quais operações podem modificá-los?',
-'O DOM representa a página como uma árvore de elementos. Selecione o elemento, faça a alteração e conecte eventos. Dados recebidos precisam ser tratados antes de aparecer na interface.',
-'Operações assíncronas podem terminar depois do restante do programa. Promises representam um resultado futuro; await espera esse resultado dentro de uma função async. Considere sempre o caminho de erro.',
-];
 let nextId = 0;
 export const levels = curriculum.map((level, index) => {
+ const guideLevel = curriculumSource.levels.find((item) => item.id === level.id);
+ if (!guideLevel) throw new Error(`O guia não contém o nível ${level.id}.`);
+ if (guideLevel.lessons.length !== level.topics.length) {
+  throw new Error(`O nível ${level.id} tem quantidades diferentes de aulas no guia e no currículo.`);
+ }
  const lessons: Lesson[] = level.topics.map((topic, number) => {
+  const guideLesson = guideLevel.lessons[number];
+  if (!guideLesson) throw new Error(`O guia não contém a aula ${number + 1} do nível ${level.id}.`);
   const recipe = recipes[index]?.[number] ?? ['console.log("Pronto");','Pronto','console.log'];
-  return {id: ++nextId, level: level.id, number: number + 1, title: topic.title, detail: topic.detail, theory: `${contexts[index]}\n\nNesta fase: ${topic.detail} Leia o exemplo e preveja a saída antes de executar. Depois, escreva sua própria solução no editor.`, example: recipe[0], expected: recipe[1], concept: recipe[2], challenge: `Use ${topic.title.toLowerCase()} para reproduzir o resultado abaixo. Não basta imprimir o resultado pronto: aplique o conceito da fase e explique para si como os dados se transformam.`, starter: `// Missão: ${topic.title}\n// Planeje os dados, o processamento e a saída.\n\n`, project: false};
+  return {id: ++nextId, level: level.id, number: number + 1, title: guideLesson.title, detail: topic.detail, theory: guideLesson.theory, example: recipe[0], expected: recipe[1], concept: recipe[2], challenge: guideLesson.challenge, hint: guideLesson.hint, starter: `// Missão: ${guideLesson.title}\n// Planeje os dados, o processamento e a saída.\n\n`, project: false};
  });
  const projects: [string,string,string][] = [
  ['const a = 12;\nconst b = 4;\nconsole.log(a + b, a - b, a * b, a / b);','16 8 48 3','\\+'],
@@ -135,11 +133,36 @@ export const levels = curriculum.map((level, index) => {
  ['async function buscarJogador() { const resposta = await fetch(\'data:application/json,{"nome":"Neto","pontos":100}\'); return resposta.json(); }\ntry { const jogador = await buscarJogador(); console.log(jogador.nome, jogador.pontos); } catch (erro) { console.log("Falha na busca"); }','Neto 100','async'],
  ];
  const recipe = projects[index] ?? ['console.log("Fim");','Fim','console.log'];
- lessons.push({ id: ++nextId, level: level.id, number: lessons.length + 1, title: 'Mini-projeto', detail: level.project, theory: `Hora de combinar os conceitos deste nível. ${level.project} Este protótipo traz uma missão reduzida para você praticar a lógica central do projeto. Planeje a solução e teste com outros dados.`, example: recipe[0], expected: recipe[1], concept: recipe[2], challenge: `Missão final: ${level.project} Implemente a parte demonstrada no exemplo e produza o resultado esperado.`, starter: '// Seu mini-projeto começa aqui.\n\n', project: true });
+ lessons.push({ id: ++nextId, level: level.id, number: lessons.length + 1, title: 'Mini-projeto', detail: guideLevel.project.title, theory: `${guideLevel.overview}\n\nProjeto de conclusão: ${guideLevel.project.title}.`, example: recipe[0], expected: recipe[1], concept: recipe[2], challenge: guideLevel.project.objective, hint: guideLevel.project.hint, starter: '// Seu mini-projeto começa aqui.\n\n', project: true });
  return { ...level, lessons };
 });
-export const lessons = levels.flatMap(level => level.lessons);
+const levelLessons = levels.flatMap(level => level.lessons);
+export const megaProject: Lesson = {
+ id: ++nextId,
+ level: 8,
+ number: (levels.at(-1)?.lessons.length ?? 0) + 1,
+ title: 'Academia Interativa de Aprendizagem',
+ detail: 'Projeto geral de revisão dos oito níveis.',
+ theory: curriculumSource.finalProject.objective,
+ example: 'const trilha = { niveis: 8, aulasConcluidas: 0 };\nconst progresso = Math.round(trilha.aulasConcluidas / 8 * 100);\nconsole.log(`Níveis: ${trilha.niveis} | Progresso: ${progresso}%`);',
+ expected: 'Níveis: 8 | Progresso: 0%',
+ concept: 'niveis|progresso|console\\.log',
+ challenge: curriculumSource.finalProject.specification,
+ hint: curriculumSource.finalProject.hint,
+ starter: '// Projeto geral: Academia Interativa de Aprendizagem\n// Comece modelando cursos, níveis, aulas e progresso.\n\n',
+ project: true,
+ megaProject: true,
+};
+export const lessons = [...levelLessons, megaProject];
 export const totalLessons = lessons.length;
 export function canOpenLesson(id: number, completed: number[]) { return id === 1 || completed.includes(id - 1) || completed.includes(id); }
 export function levelProgress(level: number, completed: number[]) { const list = levels.find(l => l.id === level)?.lessons ?? []; return { done: list.filter(l => completed.includes(l.id)).length, total: list.length }; }
-export function validateResult(lesson: Lesson, code: string, output: string) { return output.trim() === lesson.expected.trim() && new RegExp(lesson.concept).test(code.replace(/\/\/.*$/gm, '')); }
+export function validateResult(lesson: Lesson, code: string, output: string) {
+ const normalizedOutput = output.replace(/\r\n/g, '\n').replace(/\n+$/, '');
+ const normalizedExpected = lesson.expected.replace(/\r\n/g, '\n').replace(/\n+$/, '');
+ const executableCode = code.replace(/\/\/.*$/gm, '');
+ const onlyPrintsHardcodedValue = /^\s*console\.log\(\s*(?:"[^"]*"|'[^']*'|`[^`]*`|-?\d+(?:\.\d+)?|true|false|null|undefined)\s*\)\s*;?\s*$/.test(executableCode);
+ return normalizedOutput === normalizedExpected
+  && new RegExp(lesson.concept).test(executableCode)
+  && !onlyPrintsHardcodedValue;
+}

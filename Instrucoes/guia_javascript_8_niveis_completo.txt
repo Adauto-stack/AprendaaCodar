@@ -1,0 +1,2120 @@
+GUIA COMPLETO DE JAVASCRIPT Do absoluto zero à preparação para
+TypeScript
+
+PROPÓSITO Este material foi organizado para acompanhar o estudante em
+uma jornada progressiva de JavaScript. Não é necessário ter experiência
+anterior. Cada nível contém aulas independentes, um desafio por aula e
+um mini-projeto que reúne os conhecimentos daquele nível. Ao final dos
+oito níveis, há um projeto geral que integra a jornada completa.
+
+FORMATO DE CADA AULA 1. TEORIA — explicação para iniciantes, finalidade
+do conceito e analogia simples. As analogias usam situações universais,
+evitando expressões regionais. 2. DEMONSTRAÇÃO PRÁTICA — código
+JavaScript e explicação do que cada parte faz. Digite e execute os
+exemplos; não se limite a copiá-los. 3. DESAFIO — um problema
+contextualizado para resolver usando o conteúdo já estudado. 4. DICA —
+uma orientação para ajudar a começar ou destravar o raciocínio, sem
+entregar a solução completa.
+
+FORMATO DOS MINI-PROJETOS Ao final de cada nível, o mini-projeto reúne
+os conhecimentos daquele nível. A dica apresenta uma estratégia de
+decomposição. Os projetos não devem exigir conteúdos de níveis futuros;
+quando um recurso ainda não foi estudado, use uma alternativa mais
+simples.
+
+COMO ESTUDAR - Leia a teoria e tente explicar o conceito com suas
+próprias palavras. - Antes de executar um exemplo, tente prever o
+resultado. - Altere valores e observe como o programa se comporta. -
+Resolva o desafio sem consultar uma solução pronta. Use a dica como
+orientação, não como resposta. - Se surgir um erro, leia a mensagem,
+localize a linha e investigue os valores. - Avance quando conseguir
+explicar e aplicar o conceito, não apenas quando terminar de ler.
+
+AMBIENTES Exemplos com console.log podem ser executados no console do
+navegador ou em Node.js. prompt, alert, document, localStorage e
+sessionStorage são recursos do navegador. Os exemplos de DOM precisam de
+uma página HTML. Fetch depende de uma URL acessível e de uma conexão de
+rede.
+
+ÍNDICE Nível 1 — Fundamentos da linguagem Nível 2 — Controle de fluxo
+Nível 3 — Funções Nível 4 — Arrays e objetos Nível 5 — JavaScript
+moderno (ES6+) Nível 6 — Programação Orientada a Objetos Nível 7 —
+JavaScript no mundo real Nível 8 — Assincronismo e preparação para
+TypeScript Projeto geral — Academia Interativa de Aprendizagem
+
+====================================================================================
+NÍVEL 1 — FUNDAMENTOS DA LINGUAGEM
+====================================================================================
+
+Classificação: Iniciante
+
+Você aprenderá a estrutura básica do JavaScript e como trabalhar com
+informações.
+
+CONTEÚDO DO NÍVEL
+
+  -----------------------------------
+  AULA 1 — Introdução ao JavaScript
+  -----------------------------------
+
+[1. TEORIA] JavaScript é uma linguagem de programação usada para dar
+comportamento a páginas e aplicações. HTML organiza o conteúdo; CSS
+define a apresentação; JavaScript permite reagir a ações, calcular,
+validar dados e atualizar a tela. Também pode funcionar fora do
+navegador, por exemplo com Node.js. Pense em uma página como um painel
+interativo: HTML coloca os controles, CSS organiza sua aparência e
+JavaScript define o que acontece quando alguém os utiliza.
+
+[2. DEMONSTRAÇÃO PRÁTICA] console.log(“Olá, mundo!”); console.log(2 +
+3); // O console mostra mensagens e resultados para quem desenvolve.
+
+[3. DESAFIO] Mostre no console três mensagens: uma apresentação, o nome
+de uma tecnologia que deseja aprender e o resultado de uma conta. Depois
+altere as mensagens e preveja o resultado antes de executar.
+
+[4. DICA] Diferencie o papel de HTML, CSS e JavaScript. Em seguida, use
+console.log para observar o resultado de uma expressão.
+
+  --------------------
+  AULA 2 — Variáveis
+  --------------------
+
+[1. TEORIA] Uma variável associa um nome a um valor. É como uma etiqueta
+que identifica o conteúdo de uma caixa. let permite atribuir outro valor
+posteriormente. const impede reatribuir a variável e deve ser a escolha
+padrão quando essa reatribuição não é necessária. Importante: const não
+torna automaticamente arrays e objetos imutáveis.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const nome = “Alex”; let pontuacao = 0;
+pontuacao = 10; console.log(nome, pontuacao);
+
+[3. DESAFIO] Um sistema de biblioteca guarda título do livro, nome de
+quem o retirou e dias restantes até a devolução. Declare as três
+informações escolhendo let ou const. Atualize os dias restantes e
+explique suas escolhas.
+
+[4. DICA] Pergunte a si mesmo: esse nome precisará receber outra
+atribuição? Se não, prefira const.
+
+  ---------------------------
+  AULA 3 — Tipos primitivos
+  ---------------------------
+
+[1. TEORIA] O tipo informa que espécie de valor está sendo usada. Os
+tipos primitivos são string (texto), number (número), boolean
+(verdadeiro ou falso), undefined (ainda não recebeu valor), null
+(ausência intencional), bigint (inteiros muito grandes) e symbol
+(identificadores únicos). Escolher o tipo adequado ajuda a evitar
+operações incoerentes.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const nome = “Maya”; const idade = 17; const
+ativa = true; let telefone; const endereco = null; console.log(typeof
+nome, typeof idade, typeof ativa);
+
+[3. DESAFIO] Modele as informações de um evento: nome, número de
+participantes, se as inscrições estão abertas, um contato ainda não
+informado e um campo que indique ausência intencional de local. Escolha
+os tipos e explique cada um.
+
+[4. DICA] Use typeof para investigar valores. Lembre-se da
+particularidade histórica: typeof null retorna “object”.
+
+  ---------------------------------
+  AULA 4 — Operadores aritméticos
+  ---------------------------------
+
+[1. TEORIA] Operadores aritméticos realizam cálculos: + soma, -
+subtrai, * multiplica, / divide, % retorna o resto da divisão, **
+calcula potência. A ordem das operações importa; parênteses deixam a
+intenção explícita. O operador + também pode concatenar textos,
+dependendo dos tipos envolvidos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const preco = 12; const quantidade = 4; const
+subtotal = preco * quantidade; const resto = 10 % 3;
+console.log(subtotal, resto);
+
+[3. DESAFIO] Uma loja vende cadernos por preço unitário. Calcule o
+subtotal de uma compra e descubra quantos itens inteiros cabem em uma
+quantidade de unidades dividida igualmente entre caixas. Mostre também o
+resto.
+
+[4. DICA] Separe o problema em pequenas contas. Use % quando precisar
+descobrir o resto de uma divisão.
+
+  -----------------------------------
+  AULA 5 — Operadores de atribuição
+  -----------------------------------
+
+[1. TEORIA] O operador = atribui um valor. Operadores como +=, -=, *= e
+/= combinam uma operação com a atribuição. Por exemplo, pontos += 5
+equivale a pontos = pontos + 5. Eles são úteis para atualizar contadores
+e acumuladores.
+
+[2. DEMONSTRAÇÃO PRÁTICA] let pontos = 10; pontos += 5; pontos -= 2;
+pontos *= 2; console.log(pontos);
+
+[3. DESAFIO] Um aplicativo registra pontos de uma atividade. Comece com
+zero, adicione pontos por três tarefas concluídas, desconte uma
+penalidade e mostre o total final.
+
+[4. DICA] Faça a atualização passo a passo e acompanhe o valor da
+variável depois de cada operação.
+
+  -----------------------------------
+  AULA 6 — Operadores de comparação
+  -----------------------------------
+
+[1. TEORIA] Comparações produzem um booleano. == e != permitem conversão
+automática de tipos; === e !== comparam sem essa conversão e geralmente
+são preferíveis. >, <, >= e <= comparam grandezas. Uma comparação pode
+ser guardada em uma variável ou usada em uma condição.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const idade = 16; console.log(idade >= 18);
+console.log(5 === “5”); console.log(5 == “5”);
+
+[3. DESAFIO] Um sistema de empréstimo verifica se a idade informada
+alcança a idade mínima e se a quantidade disponível é maior que zero.
+Crie expressões que produzam resultados booleanos. Teste valores de
+limite.
+
+[4. DICA] Use === por padrão. Teste também o valor exatamente no limite,
+não apenas valores maiores ou menores.
+
+  -----------------------------
+  AULA 7 — Operadores lógicos
+  -----------------------------
+
+[1. TEORIA] && representa E: todas as condições precisam ser
+verdadeiras. || representa OU: pelo menos uma precisa ser verdadeira. !
+inverte um booleano. Parênteses ajudam a organizar regras que misturam
+operadores. Eles permitem combinar comparações em decisões mais
+completas.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const cadastrado = true; const semAtrasos =
+true; const livroDisponivel = false; const podeReservar = cadastrado &&
+semAtrasos && livroDisponivel; console.log(podeReservar);
+
+[3. DESAFIO] Uma plataforma permite reservar um livro se a pessoa
+estiver cadastrada, não tiver empréstimos atrasados e o livro estiver
+disponível. Escreva a expressão lógica e teste combinações diferentes.
+
+[4. DICA] Transforme cada regra em uma variável booleana primeiro;
+depois combine-as.
+
+  -----------------------------
+  AULA 8 — Conversão de tipos
+  -----------------------------
+
+[1. TEORIA] Converter é transformar um valor de um tipo em outro.
+Number() tenta produzir um número; String() produz texto; Boolean()
+aplica as regras de conversão lógica. Nem todo texto representa um
+número: Number(“abc”) resulta em NaN. Verifique dados convertidos antes
+de usá-los em cálculos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const texto = “42”; const numero =
+Number(texto); const descricao = String(numero); console.log(numero +
+8); console.log(descricao);
+
+[3. DESAFIO] Receba ou declare o preço de um produto como texto,
+converta-o para número e calcule o preço de três unidades. Teste também
+uma entrada que não represente número e identifique NaN.
+
+[4. DICA] Use Number.isNaN() para verificar se o resultado de uma
+conversão falhou.
+
+  --------------------------
+  AULA 9 — Entrada e saída
+  --------------------------
+
+[1. TEORIA] Entrada é a informação fornecida ao programa; saída é o
+resultado apresentado. No navegador, prompt() solicita texto e alert()
+mostra uma mensagem. console.log() escreve no console. O valor retornado
+por prompt deve ser tratado como texto e convertido quando necessário.
+Esses recursos pertencem ao navegador, não ao Node.js puro.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const nome = prompt(“Qual é seu nome?”);
+alert(Olá, ${nome}!); console.log(“Nome recebido:”, nome);
+
+[3. DESAFIO] Peça ao usuário a quantidade de ingressos e o preço de cada
+um. Converta as respostas para números, calcule o total e apresente o
+resultado. Trate uma conversão inválida.
+
+[4. DICA] Planeje a sequência: solicitar, converter, validar e só então
+calcular.
+
+  ----------------------------
+  AULA 10 — Template Strings
+  ----------------------------
+
+[1. TEORIA] Template strings são textos escritos entre crases. Permitem
+interpolar valores com ${expressao}, facilitando montar mensagens.
+Também permitem textos em várias linhas. A expressão dentro de ${} é
+avaliada pelo JavaScript.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const produto = “Caderno”; const quantidade =
+3; const mensagem =
+Você selecionou ${quantidade} unidades de ${produto}.;
+console.log(mensagem);
+
+[3. DESAFIO] Monte um resumo de pedido com nome do produto, quantidade,
+preço unitário e total. Apresente tudo em uma única mensagem usando
+template string.
+
+[4. DICA] Calcule o total antes de montar a mensagem; mantenha cálculo e
+apresentação em etapas distintas.
+
+MINI-PROJETO DO NÍVEL: CALCULADORA SIMPLES
+############################################################################
+
+[OBJETIVO] Crie uma calculadora executada no navegador. Ela deve
+solicitar dois valores e uma operação (+, -, *, /), calcular e
+apresentar o resultado. Inclua validação para entradas que não sejam
+números e impeça divisão por zero. Organize o código em variáveis com
+nomes claros e use template strings para apresentar a resposta.
+
+[DICA DO MINI-PROJETO] Dica do mini-projeto: primeiro garanta que
+consegue ler e converter os dois valores. Depois resolva uma operação
+por vez. Use uma variável para guardar o resultado e outra para
+identificar a operação escolhida.
+
+====================================================================================
+NÍVEL 2 — CONTROLE DE FLUXO
+====================================================================================
+
+Classificação: Iniciante
+
+Agora você aprenderá a fazer o programa tomar decisões e executar
+tarefas repetidamente.
+
+CONTEÚDO DO NÍVEL
+
+  ----------------------------------
+  AULA 1 — Estruturas condicionais
+  ----------------------------------
+
+[1. TEORIA] if executa um bloco quando uma condição é verdadeira. else
+if testa outra condição quando as anteriores falham. else define o
+caminho alternativo. A ordem das condições importa: uma condição ampla
+colocada cedo pode impedir que uma condição mais específica seja
+avaliada.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const nota = 8; if (nota >= 7) {
+console.log(“Aprovado”); } else if (nota >= 5) {
+console.log(“Recuperação”); } else { console.log(“Precisa revisar”); }
+
+[3. DESAFIO] Classifique uma pontuação em três faixas: iniciante,
+intermediária e avançada. Defina limites sem deixar lacunas nem
+sobreposições. Teste os valores exatamente nos limites.
+
+[4. DICA] Comece pela condição mais restritiva ou organize os intervalos
+com cuidado. Teste cada fronteira.
+
+  -------------------------------
+  AULA 2 — Condicional composta
+  -------------------------------
+
+[1. TEORIA] Uma condicional pode conter outra condicional. Isso é
+chamado de aninhamento. É útil quando uma decisão só deve ser tomada
+depois de outra. Porém, muitos níveis de aninhamento podem tornar o
+código difícil de ler; às vezes é melhor combinar condições ou dividir a
+lógica em funções.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const temCadastro = true; const idade = 20; if
+(temCadastro) { if (idade >= 18) console.log(“Pode continuar”); else
+console.log(“Idade insuficiente”); } else { console.log(“Faça o
+cadastro”); }
+
+[3. DESAFIO] Uma plataforma verifica primeiro se a pessoa tem cadastro.
+Somente se tiver, verifica se concluiu o módulo anterior. Mostre uma
+mensagem diferente para cada situação.
+
+[4. DICA] Desenhe os caminhos em palavras antes de programar: primeiro
+cadastro, depois conclusão do módulo.
+
+  -----------------
+  AULA 3 — Switch
+  -----------------
+
+[1. TEORIA] switch compara uma expressão com vários valores possíveis.
+Cada alternativa é escrita com case. break encerra o caso; sem ele, a
+execução pode continuar nos casos seguintes. default define o que ocorre
+quando nenhum caso corresponde. É adequado para opções discretas, como
+comandos ou categorias.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const opcao = “ajuda”; switch (opcao) { case
+“iniciar”: console.log(“Iniciando”); break; case “ajuda”:
+console.log(“Exibindo ajuda”); break; default: console.log(“Opção
+desconhecida”); }
+
+[3. DESAFIO] Crie um menu de terminal simulado com opções numeradas para
+consultar perfil, iniciar atividade e mostrar ajuda. Use switch para
+exibir a ação correspondente e uma mensagem para opção inválida.
+
+[4. DICA] Cada case deve representar uma opção. Não esqueça break quando
+não quiser continuar para o próximo caso.
+
+  ----------------------------
+  AULA 4 — Operador ternário
+  ----------------------------
+
+[1. TEORIA] O operador ternário representa uma escolha entre duas
+expressões: condição ? valorSeVerdadeiro : valorSeFalso. Ele é útil para
+decisões curtas que produzem um valor. Para várias etapas ou regras
+complexas, if/else costuma ser mais legível.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const pontos = 75; const status = pontos >= 60
+? “Concluído” : “Praticar novamente”; console.log(status);
+
+[3. DESAFIO] Uma aplicação recebe a quantidade de tarefas concluídas.
+Use o ternário para gerar uma mensagem curta indicando se a meta mínima
+foi alcançada. Depois compare a clareza com uma versão usando if/else.
+
+[4. DICA] Use ternário quando a escolha for simples e produzir um único
+valor.
+
+  -------------------------
+  AULA 5 — Truthy e Falsy
+  -------------------------
+
+[1. TEORIA] Em condições, JavaScript converte valores para booleano.
+Falsy inclui false, 0, -0, 0n, texto vazio, null, undefined e NaN. A
+maioria dos outros valores é truthy, inclusive arrays e objetos vazios.
+Isso explica por que verificar apenas se uma lista existe não garante
+que ela tenha elementos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] console.log(Boolean(““)); // false
+console.log(Boolean(”texto”)); // true console.log(Boolean([])); // true
+const itens = []; console.log(itens.length > 0); // false
+
+[3. DESAFIO] Uma pesquisa deve mostrar “Nenhum resultado” quando a lista
+não contém itens. Teste lista vazia, lista preenchida, texto vazio e
+texto preenchido. Explique por que [] é truthy.
+
+[4. DICA] Quando a regra for sobre quantidade de itens, verifique length
+em vez de testar somente o array.
+
+  ----------------
+  AULA 6 — While
+  ----------------
+
+[1. TEORIA] while verifica a condição antes de executar o bloco. Se a
+condição já for falsa, o bloco não executa nenhuma vez. A variável usada
+na condição precisa ser atualizada para que o laço possa terminar; caso
+contrário, pode ocorrer um loop infinito.
+
+[2. DEMONSTRAÇÃO PRÁTICA] let tentativas = 0; while (tentativas < 3) {
+console.log(Tentativa ${tentativas + 1}); tentativas++; }
+
+[3. DESAFIO] Simule três tentativas de responder a uma pergunta. Mostre
+o número de cada tentativa e encerre quando atingir o limite. Garanta
+que a variável de controle seja atualizada.
+
+[4. DICA] Identifique qual variável faz a condição mudar. Sem essa
+atualização, o laço pode nunca terminar.
+
+  -------------------
+  AULA 7 — Do While
+  -------------------
+
+[1. TEORIA] do…while executa o bloco primeiro e verifica a condição
+depois. Por isso, seu conteúdo é executado pelo menos uma vez. É útil
+quando uma ação precisa acontecer antes de decidir se deve repetir, como
+apresentar um menu e depois perguntar se o usuário deseja continuar.
+
+[2. DEMONSTRAÇÃO PRÁTICA] let resposta; do { resposta = prompt(“Digite
+sair para encerrar”); } while (resposta !== “sair”);
+
+[3. DESAFIO] Apresente um menu pelo menos uma vez e continue solicitando
+uma opção até que a pessoa escolha encerrar. Registre quantas vezes o
+menu foi exibido.
+
+[4. DICA] A diferença essencial é a ordem: do…while executa antes de
+verificar.
+
+  --------------
+  AULA 8 — For
+  --------------
+
+[1. TEORIA] for reúne inicialização, condição e atualização em uma única
+estrutura. É comum quando sabemos quantas repetições serão necessárias.
+A variável de controle normalmente começa em um valor, é testada a cada
+volta e atualizada ao final.
+
+[2. DEMONSTRAÇÃO PRÁTICA] for (let numero = 1; numero <= 5; numero++) {
+console.log(numero); }
+
+[3. DESAFIO] Mostre os números de 1 até 20 e calcule a soma deles.
+Depois altere o início e o limite para testar outra faixa.
+
+[4. DICA] Separe mentalmente as três partes do for: início, condição de
+continuidade e atualização.
+
+  ---------------------------
+  AULA 9 — Break e Continue
+  ---------------------------
+
+[1. TEORIA] break encerra imediatamente o laço mais próximo. continue
+interrompe apenas a iteração atual e segue para a próxima. São úteis
+para interromper uma busca ao encontrar o que se procura ou ignorar
+elementos que não interessam. Use-os com clareza para não tornar o fluxo
+confuso.
+
+[2. DEMONSTRAÇÃO PRÁTICA] for (let n = 1; n <= 6; n++) { if (n === 3)
+continue; if (n === 5) break; console.log(n); }
+
+[3. DESAFIO] Percorra os números de 1 a 30. Ignore os múltiplos de 3 e
+encerre o laço ao encontrar o primeiro número maior que 20 que também
+seja múltiplo de 7.
+
+[4. DICA] Decida qual regra deve pular uma volta e qual deve encerrar
+toda a repetição.
+
+  ---------------------------
+  AULA 10 — Laços aninhados
+  ---------------------------
+
+[1. TEORIA] Um laço aninhado é um laço dentro de outro. Para cada
+repetição do laço externo, o interno executa suas próprias repetições.
+Isso permite percorrer tabelas, grades e combinações. A quantidade total
+de execuções cresce rapidamente quando os dois laços aumentam.
+
+[2. DEMONSTRAÇÃO PRÁTICA] for (let linha = 1; linha <= 3; linha++) { for
+(let coluna = 1; coluna <= 4; coluna++) {
+console.log((${linha}, ${coluna})); } }
+
+[3. DESAFIO] Crie uma representação de assentos com 4 fileiras e 5
+colunas. Mostre cada posição usando dois números. Depois conte quantos
+assentos existem no total.
+
+[4. DICA] O laço externo representa as fileiras; o interno percorre as
+posições de cada fileira.
+
+MINI-PROJETO DO NÍVEL: SISTEMA DE CADASTRO E CONSULTA DE NOTAS
+############################################################################
+
+[OBJETIVO] Crie um sistema de terminal simulado que permita cadastrar
+notas de estudantes, consultar uma nota, calcular a média e classificar
+o resultado. Use condicionais para validar regras, switch para o menu e
+laços para permitir várias operações até a opção de saída. Neste nível,
+os dados podem ficar em variáveis simples; arrays serão estudados no
+próximo nível.
+
+[DICA DO MINI-PROJETO] Dica do mini-projeto: construa primeiro o menu e
+faça cada opção exibir uma mensagem. Depois implemente uma opção de cada
+vez. Use um laço para manter o menu ativo e condições para validar as
+notas.
+
+====================================================================================
+NÍVEL 3 — FUNÇÕES
+====================================================================================
+
+Classificação: Básico
+
+Funções são essenciais para organizar programas, reaproveitar lógica e
+preparar o estudante para TypeScript e React.
+
+CONTEÚDO DO NÍVEL
+
+  --------------------------------
+  AULA 1 — Introdução às funções
+  --------------------------------
+
+[1. TEORIA] Uma função reúne instruções que realizam uma tarefa e podem
+ser chamadas quando necessário. Ela permite dividir um problema grande
+em partes menores, evitar repetição e dar nomes às operações. Uma função
+só executa quando é chamada, exceto em situações específicas de
+callbacks e eventos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function mostrarBoasVindas() {
+console.log(“Bem-vindo ao curso!”); } mostrarBoasVindas();
+
+[3. DESAFIO] Crie funções independentes para mostrar uma saudação,
+apresentar o nome de uma fase e informar que uma atividade foi
+concluída. Chame cada uma mais de uma vez.
+
+[4. DICA] Dê à função um nome que descreva a ação. Pergunte: qual tarefa
+única ela deve realizar?
+
+  --------------------------------
+  AULA 2 — Declaração de funções
+  --------------------------------
+
+[1. TEORIA] Uma function declaration define uma função com nome. O corpo
+fica entre chaves e contém as instruções. Declarações de função têm um
+comportamento de hoisting que permite chamá-las antes da linha da
+declaração em certos contextos; ainda assim, manter a leitura em ordem
+costuma facilitar a compreensão.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function exibirAviso() { console.log(“Atenção:
+revise seus dados.”); } exibirAviso();
+
+[3. DESAFIO] Declare funções para exibir o cabeçalho de um sistema, uma
+mensagem de ajuda e uma mensagem de encerramento. Organize-as em uma
+ordem que facilite a leitura.
+
+[4. DICA] Separe a definição da função da chamada que faz a função
+executar.
+
+  ---------------------
+  AULA 3 — Parâmetros
+  ---------------------
+
+[1. TEORIA] Parâmetros são variáveis listadas na definição da função
+para receber informações. Eles tornam a função reutilizável com dados
+diferentes. Dentro da função, cada parâmetro pode ser usado como
+qualquer outra variável local.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function cumprimentar(nome) {
+console.log(Olá, ${nome}!); } cumprimentar(“Lia”); cumprimentar(“Noah”);
+
+[3. DESAFIO] Crie uma função que receba o nome de um curso e mostre uma
+mensagem de apresentação. Use a mesma função para apresentar três cursos
+diferentes.
+
+[4. DICA] Identifique quais informações mudam entre as chamadas; elas
+provavelmente devem ser parâmetros.
+
+  ---------------------
+  AULA 4 — Argumentos
+  ---------------------
+
+[1. TEORIA] Argumentos são os valores enviados na chamada da função para
+preencher os parâmetros. A ordem importa em funções posicionais: o
+primeiro argumento corresponde ao primeiro parâmetro. Enviar argumentos
+claros evita que a função receba informações trocadas.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function apresentarProduto(nome, preco) {
+console.log(${nome}: R$ ${preco}); } apresentarProduto(“Caderno”, 18);
+
+[3. DESAFIO] Crie uma função que receba nome, categoria e preço de um
+produto. Chame-a com dados de três produtos e confira se cada argumento
+chega ao parâmetro correto.
+
+[4. DICA] Compare a ordem dos parâmetros com a ordem dos argumentos na
+chamada.
+
+  -----------------
+  AULA 5 — Return
+  -----------------
+
+[1. TEORIA] return encerra a função e devolve um valor para quem a
+chamou. Isso é diferente de console.log, que apenas exibe uma
+informação. Um resultado retornado pode ser guardado, comparado,
+transformado ou passado para outra função.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function calcularArea(largura, altura) {
+return largura * altura; } const area = calcularArea(5, 3);
+console.log(area);
+
+[3. DESAFIO] Crie uma função que receba preço e quantidade e retorne o
+total. Use o resultado em outra expressão para calcular um valor com
+taxa adicional.
+
+[4. DICA] Se outra parte do programa precisa usar o resultado, retorne-o
+em vez de apenas imprimir.
+
+  ----------------------------
+  AULA 6 — Parâmetros padrão
+  ----------------------------
+
+[1. TEORIA] Um parâmetro padrão fornece um valor quando o argumento
+correspondente não é enviado ou é undefined. Isso permite que uma função
+tenha um comportamento útil mesmo quando algumas informações são
+opcionais.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function saudar(nome = “estudante”) { return
+Olá, ${nome}!; } console.log(saudar()); console.log(saudar(“Ari”));
+
+[3. DESAFIO] Crie uma função que gere um cartão de curso. O nome do
+estudante é obrigatório e o nível deve assumir “iniciante” quando não
+for informado.
+
+[4. DICA] Escolha um padrão que faça sentido para a função e teste
+chamadas com e sem o argumento opcional.
+
+  --------------------------
+  AULA 7 — Arrow Functions
+  --------------------------
+
+[1. TEORIA] Arrow functions são uma forma de escrever funções usando =>.
+Podem ter corpo de expressão, com retorno implícito, ou corpo entre
+chaves, em que normalmente é necessário escrever return. Elas também têm
+regras próprias para this, diferentes das funções tradicionais.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const dobrar = (numero) => numero * 2; const
+somar = (a, b) => { return a + b; }; console.log(dobrar(4), somar(2,
+3));
+
+[3. DESAFIO] Reescreva duas funções pequenas usando arrow functions: uma
+que converta minutos em segundos e outra que verifique se um número é
+par. Teste diferentes argumentos.
+
+[4. DICA] Para uma única expressão, o retorno pode ser implícito. Com
+chaves, escreva return quando precisar devolver um valor.
+
+  -----------------
+  AULA 8 — Escopo
+  -----------------
+
+[1. TEORIA] Escopo define onde uma variável pode ser acessada. Variáveis
+globais são declaradas fora de funções e blocos; variáveis locais
+pertencem à função ou ao bloco em que foram criadas. let e const têm
+escopo de bloco. Evite depender de variáveis globais quando pode receber
+dados por parâmetros.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const curso = “JavaScript”; function mostrar()
+{ const mensagem = Estudando ${curso}; console.log(mensagem); }
+mostrar();
+
+[3. DESAFIO] Analise um programa com uma variável global compartilhada
+por duas funções. Reorganize-o para que cada função receba por parâmetro
+os dados de que precisa. Explique o que ficou acessível em cada escopo.
+
+[4. DICA] Prefira parâmetros e retornos para comunicar funções, em vez
+de alterar muitas variáveis globais.
+
+  -------------------
+  AULA 9 — Hoisting
+  -------------------
+
+[1. TEORIA] Hoisting descreve como o JavaScript processa declarações
+antes de executar o código. Declarações de function podem ser chamadas
+antes de aparecerem no arquivo. let e const também são registradas, mas
+não podem ser acessadas antes da inicialização: esse intervalo é chamado
+de zona morta temporal. var tem regras diferentes e pode produzir
+undefined antes da atribuição.
+
+[2. DEMONSTRAÇÃO PRÁTICA] mostrar(); function mostrar() {
+console.log(“Função executada”); } // Experimente separadamente acessar
+let antes de inicializá-la.
+
+[3. DESAFIO] Observe exemplos separados com function declaration, var e
+let. Preveja o resultado de cada um e explique por que não é correto
+concluir que todas as declarações podem ser usadas antes da linha em que
+aparecem.
+
+[4. DICA] Não memorize apenas uma regra geral: compare function, var,
+let e const separadamente.
+
+  ---------------------
+  AULA 10 — Callbacks
+  ---------------------
+
+[1. TEORIA] Callback é uma função passada como argumento para outra
+função, para ser executada por ela em determinado momento. Isso permite
+personalizar uma operação sem reescrever sua estrutura. Callbacks
+aparecem em eventos, métodos de arrays e operações assíncronas.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function executarEmCadaItem(lista, acao) { for
+(const item of lista) acao(item); } executarEmCadaItem([“HTML”, “CSS”,
+“JS”], (nome) => { console.log(Estudar: ${nome}); });
+
+[3. DESAFIO] Crie uma função processarPedidos que receba uma lista e um
+callback. Para cada pedido, execute o callback para apresentar seu
+código e status. Teste com pelo menos três pedidos.
+
+[4. DICA] A função principal deve cuidar da repetição; o callback deve
+definir o que fazer com cada item.
+
+MINI-PROJETO DO NÍVEL: GERENCIADOR DE NOTAS UTILIZANDO FUNÇÕES
+############################################################################
+
+[OBJETIVO] Construa um programa que organize as operações de um boletim:
+calcular média, verificar situação, gerar resumo e apresentar dados de
+um estudante. Cada tarefa deve ficar em uma função. Use parâmetros para
+receber dados e return para devolver resultados. O projeto pode usar
+valores declarados diretamente, pois arrays serão aprofundados no
+próximo nível.
+
+[DICA DO MINI-PROJETO] Dica do mini-projeto: escreva primeiro a lista de
+tarefas que o programa precisa realizar. Transforme cada tarefa em uma
+função pequena. Faça uma função chamar outras funções quando precisar
+combinar resultados.
+
+====================================================================================
+NÍVEL 4 — ARRAYS E OBJETOS
+====================================================================================
+
+Classificação: Básico/intermediário
+
+Você aprenderá a organizar coleções e representar dados estruturados,
+uma habilidade central no desenvolvimento web.
+
+CONTEÚDO DO NÍVEL
+
+  --------------------------------
+  AULA 1 — Introdução aos Arrays
+  --------------------------------
+
+[1. TEORIA] Array é uma estrutura que guarda vários valores em uma
+sequência. É útil quando há muitos itens do mesmo conjunto, como nomes,
+produtos ou pontuações. Um array pode conter diferentes tipos, embora
+coleções com uma estrutura consistente sejam mais fáceis de trabalhar.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const linguagens = [“JavaScript”, “Python”,
+“C#”]; console.log(linguagens);
+
+[3. DESAFIO] Crie uma lista com cinco materiais de estudo e apresente a
+lista completa no console. Acrescente uma segunda lista com nomes de
+tecnologias.
+
+[4. DICA] Use um array quando precisar representar uma coleção ordenada
+de itens.
+
+  ---------------------------------
+  AULA 2 — Índices e propriedades
+  ---------------------------------
+
+[1. TEORIA] Cada elemento possui um índice começando em zero. O índice
+identifica a posição. length informa a quantidade de elementos. O último
+índice normalmente é length - 1. Acessar uma posição inexistente retorna
+undefined.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const linguagens = [“JS”, “Python”, “C#”];
+console.log(linguagens[0]); console.log(linguagens.length);
+console.log(linguagens[linguagens.length - 1]);
+
+[3. DESAFIO] Crie uma lista de seis tarefas. Mostre o primeiro item, o
+último e a quantidade total. Depois tente consultar um índice fora da
+lista e observe o resultado.
+
+[4. DICA] Lembre-se: quantidade e último índice não são a mesma coisa; o
+índice começa em zero.
+
+  --------------------------
+  AULA 3 — Métodos básicos
+  --------------------------
+
+[1. TEORIA] push adiciona ao final; pop remove do final; unshift
+adiciona ao início; shift remove do início. Esses métodos alteram o
+array original. Alguns também devolvem informações, como o elemento
+removido ou o novo tamanho.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const fila = [“A”, “B”]; fila.push(“C”); const
+removido = fila.shift(); console.log(fila, removido);
+
+[3. DESAFIO] Simule uma fila de atendimento. Adicione três pessoas ao
+final e atenda duas pela ordem de chegada. Mostre a fila depois de cada
+operação.
+
+[4. DICA] Uma fila comum recebe no final e remove do início. Escolha os
+métodos de acordo com essa regra.
+
+  -------------------------
+  AULA 4 — Outros métodos
+  -------------------------
+
+[1. TEORIA] slice cria uma cópia de uma parte do array sem alterar o
+original. splice pode remover, inserir ou substituir elementos no
+próprio array. includes verifica presença de um valor; indexOf retorna a
+posição da primeira ocorrência ou -1 se não encontrar. Saber se o método
+modifica o original evita efeitos inesperados.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const tarefas = [“ler”, “praticar”,
+“revisar”]; const parte = tarefas.slice(0, 2); tarefas.splice(1, 1,
+“resolver desafio”); console.log(parte, tarefas);
+console.log(tarefas.includes(“ler”));
+
+[3. DESAFIO] Uma lista de participantes pode conter nomes repetidos.
+Verifique se uma pessoa está inscrita, encontre sua posição e remova uma
+ocorrência específica sem apagar os demais participantes.
+
+[4. DICA] Antes de usar um método, pergunte se ele modifica o array
+original ou devolve uma nova estrutura.
+
+  -------------------
+  AULA 5 — Iteração
+  -------------------
+
+[1. TEORIA] Iterar é percorrer os elementos de uma coleção. for oferece
+controle sobre índice e repetição. for…of percorre os valores
+diretamente. forEach executa uma função para cada elemento. Escolha de
+acordo com a necessidade: índice, controle do laço ou apenas uma ação
+por item.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const notas = [8, 6, 10]; for (const nota of
+notas) console.log(nota); notas.forEach((nota, indice) =>
+console.log(indice, nota));
+
+[3. DESAFIO] Percorra uma lista de tempos de conclusão e apresente cada
+tempo com sua posição. Depois calcule a soma usando um for tradicional.
+
+[4. DICA] Use for quando precisar controlar índice e interrupção; for…of
+quando precisar dos valores; forEach para uma ação em cada item.
+
+  --------------
+  AULA 6 — Map
+  --------------
+
+[1. TEORIA] O método map executa uma função para cada elemento e devolve
+um novo array com os resultados. A quantidade de posições permanece
+igual. É ideal para transformar dados sem modificar a lista original.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const precos = [10, 20, 30]; const comTaxa =
+precos.map((preco) => preco * 1.1); console.log(comTaxa);
+
+[3. DESAFIO] Uma lista contém preços em uma moeda. Crie um novo array
+com os valores convertidos por uma taxa fixa. Preserve a lista original
+e mostre as duas.
+
+[4. DICA] Imagine que cada elemento entra em uma transformação e o
+resultado ocupa a mesma posição em um novo array.
+
+  -----------------
+  AULA 7 — Filter
+  -----------------
+
+[1. TEORIA] filter cria um novo array contendo apenas os elementos que
+passam em uma condição. A função de callback deve produzir um valor que
+possa ser interpretado como verdadeiro ou falso. O array original não é
+removido nem alterado pelo filter.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const idades = [12, 18, 21, 15]; const maiores
+= idades.filter((idade) => idade >= 18); console.log(maiores);
+
+[3. DESAFIO] Filtre uma lista de tarefas para obter apenas as que ainda
+não foram concluídas. Cada tarefa pode ser representada por um objeto
+com título e status.
+
+[4. DICA] Escreva a regra em uma frase antes de transformá-la em
+condição do filter.
+
+  ---------------------------
+  AULA 8 — Find e FindIndex
+  ---------------------------
+
+[1. TEORIA] find retorna o primeiro elemento que satisfaz uma condição.
+findIndex retorna o índice desse primeiro elemento. Se não houver
+correspondência, find retorna undefined e findIndex retorna -1. São
+úteis para localizar um registro específico.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const usuarios = [{id: 1, nome: “Ana”}, {id:
+2, nome: “Leo”}]; const usuario = usuarios.find((item) => item.id ===
+2); const indice = usuarios.findIndex((item) => item.id === 2);
+console.log(usuario, indice);
+
+[3. DESAFIO] Em uma lista de produtos, localize um produto pelo código e
+descubra sua posição. Teste também um código que não existe e trate o
+resultado.
+
+[4. DICA] Não presuma que find sempre encontra algo. Verifique undefined
+antes de acessar propriedades.
+
+  -----------------
+  AULA 9 — Reduce
+  -----------------
+
+[1. TEORIA] reduce percorre um array e combina os elementos em um único
+resultado, chamado acumulador. O valor inicial do acumulador é
+importante e deve corresponder ao tipo do resultado desejado. Pode
+calcular somas, contagens e agrupamentos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const valores = [5, 10, 15]; const soma =
+valores.reduce((total, valor) => total + valor, 0); console.log(soma);
+
+[3. DESAFIO] Receba uma lista de valores de compras e calcule o total
+com reduce. Depois use reduce para contar quantos itens existem em cada
+categoria de uma lista simples.
+
+[4. DICA] Defina primeiro o que o acumulador representa e escolha um
+valor inicial adequado.
+
+  ----------------------------------
+  AULA 10 — Introdução aos objetos
+  ----------------------------------
+
+[1. TEORIA] Objeto reúne dados relacionados em propriedades
+identificadas por chaves. É adequado para descrever uma entidade com
+características nomeadas, como um livro com título, autor e páginas.
+Arrays representam coleções ordenadas; objetos descrevem registros com
+propriedades.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const livro = { titulo: “A Ilha”, autor: “N.
+Silva”, paginas: 180 }; console.log(livro.titulo);
+
+[3. DESAFIO] Represente um livro, um estudante e um produto usando
+objetos. Cada objeto deve ter propriedades adequadas ao que descreve.
+
+[4. DICA] Pergunte quais informações pertencem à mesma entidade e
+agrupe-as em um objeto.
+
+  ----------------------------------
+  AULA 11 — Manipulação de objetos
+  ----------------------------------
+
+[1. TEORIA] Propriedades podem ser consultadas com ponto ou colchetes,
+alteradas por atribuição e removidas com delete. Colchetes são úteis
+quando o nome da propriedade está em uma variável ou contém caracteres
+que impedem a notação por ponto.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const perfil = { nome: “Lina”, pontos: 40 };
+perfil.pontos = 45; perfil.cidade = “Lisboa”; delete perfil.cidade;
+console.log(perfil);
+
+[3. DESAFIO] Crie um objeto de perfil. Consulte uma propriedade,
+atualize uma pontuação, acrescente uma cidade e remova uma propriedade
+temporária. Faça uma consulta usando colchetes.
+
+[4. DICA] Use ponto para nomes conhecidos e colchetes quando a chave
+vier de uma variável.
+
+  ---------------------------------------
+  AULA 12 — Object.keys e Object.values
+  ---------------------------------------
+
+[1. TEORIA] Object.keys devolve um array com os nomes das propriedades
+próprias enumeráveis. Object.values devolve os valores correspondentes.
+Object.entries devolve pares [chave, valor]. Esses métodos ajudam a
+percorrer dados de objetos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const configuracao = { tema: “escuro”, fonte:
+16 }; console.log(Object.keys(configuracao));
+console.log(Object.values(configuracao));
+console.log(Object.entries(configuracao));
+
+[3. DESAFIO] Crie um objeto de configurações e mostre todas as
+propriedades e valores. Percorra Object.entries para gerar uma linha de
+resumo para cada configuração.
+
+[4. DICA] Quando precisar percorrer as propriedades, transforme-as em
+uma lista com Object.entries.
+
+  -----------------------------
+  AULA 13 — Arrays de objetos
+  -----------------------------
+
+[1. TEORIA] Um array de objetos representa uma coleção de registros. É
+comum receber esse formato de APIs: cada posição contém um objeto com
+propriedades consistentes. Métodos como map, filter e find podem ser
+usados para transformar e consultar os registros.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const alunos = [ {id: 1, nome: “Noah”, nota:
+8}, {id: 2, nome: “Eva”, nota: 6}]; const aprovados =
+alunos.filter((aluno) => aluno.nota >= 7); console.log(aprovados);
+
+[3. DESAFIO] Crie um catálogo com quatro produtos, cada um com id, nome,
+preço e estoque. Encontre um produto pelo id, filtre os que estão
+disponíveis e calcule o valor total do estoque.
+
+[4. DICA] Modele primeiro um único produto. Depois coloque vários
+objetos com a mesma estrutura dentro de um array.
+
+MINI-PROJETO DO NÍVEL: SISTEMA DE GERENCIAMENTO DE PRODUTOS
+############################################################################
+
+[OBJETIVO] Crie um catálogo de produtos com cadastro, pesquisa, edição e
+exclusão. Cada produto deve ser um objeto dentro de um array. Use
+funções para organizar as operações, métodos de array para localizar e
+filtrar, e validações para evitar dados incoerentes. Exiba o catálogo e
+o resumo do estoque no console.
+
+[DICA DO MINI-PROJETO] Dica do mini-projeto: implemente primeiro
+adicionar e listar. Depois faça a busca por id. Para editar ou excluir,
+localize a posição do produto antes de alterar o array.
+
+====================================================================================
+NÍVEL 5 — JAVASCRIPT MODERNO (ES6+)
+====================================================================================
+
+Classificação: Intermediário
+
+Este nível apresenta recursos modernos frequentes em projetos
+profissionais e úteis para trabalhar com dados e módulos.
+
+CONTEÚDO DO NÍVEL
+
+  -----------------------------------
+  AULA 1 — Let e Const aprofundados
+  -----------------------------------
+
+[1. TEORIA] Primitivos são copiados como valores. Arrays e objetos são
+acessados por referência: duas variáveis podem apontar para o mesmo
+objeto. const impede reatribuir a variável, mas não impede alterar
+propriedades do objeto. Uma cópia superficial cria outra estrutura
+externa, mas referências aninhadas podem continuar compartilhadas.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const original = { tema: “claro” }; const
+referencia = original; referencia.tema = “escuro”; const copia = {
+…original }; console.log(original, copia);
+
+[3. DESAFIO] Crie um objeto de configurações, atribua-o a uma segunda
+variável e altere uma propriedade por essa referência. Depois faça uma
+cópia superficial e compare os efeitos. Inclua uma propriedade aninhada.
+
+[4. DICA] Desenhe duas variáveis apontando para o mesmo objeto. Depois
+observe o que muda quando cria uma nova estrutura com spread.
+
+  ----------------------------------
+  AULA 2 — Destructuring de Arrays
+  ----------------------------------
+
+[1. TEORIA] Destructuring extrai valores de arrays usando a posição. É
+possível ignorar posições, definir padrões e trocar valores com
+facilidade. A ordem dos elementos determina o que cada variável recebe.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const coordenadas = [12, 30]; const [x, y] =
+coordenadas; console.log(x, y); const [primeiro, , terceiro] = [10, 20,
+30];
+
+[3. DESAFIO] Receba um array com nome, nível e pontuação. Extraia os
+valores por posição, ignore um elemento que não será usado e defina um
+valor padrão para uma posição ausente.
+
+[4. DICA] Confira a ordem do array antes de escolher a ordem das
+variáveis.
+
+  -----------------------------------
+  AULA 3 — Destructuring de Objetos
+  -----------------------------------
+
+[1. TEORIA] Destructuring de objetos extrai propriedades pelo nome da
+chave, não pela posição. É possível renomear a variável local e definir
+valores padrão quando uma propriedade estiver ausente ou undefined.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const usuario = { nome: “Ari”, idade: 18 };
+const { nome: nomeUsuario, cidade = “Não informada” } = usuario;
+console.log(nomeUsuario, cidade);
+
+[3. DESAFIO] Receba um objeto de perfil com nome, email e preferências.
+Extraia as propriedades, renomeie uma variável e defina um valor padrão
+para uma preferência ausente.
+
+[4. DICA] O nome à esquerda precisa corresponder à chave do objeto, a
+menos que use a sintaxe de renomeação.
+
+  --------------------------
+  AULA 4 — Spread Operator
+  --------------------------
+
+[1. TEORIA] Spread (…) expande elementos de um array ou propriedades de
+um objeto em outro contexto. É usado para combinar coleções e criar
+cópias superficiais. Não realiza uma cópia profunda de estruturas
+aninhadas.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const base = [1, 2]; const completa = […base,
+3, 4]; const perfil = { nome: “Ari” }; const atualizado = { …perfil,
+ativo: true };
+
+[3. DESAFIO] Combine duas listas de tarefas em uma nova lista sem
+alterar as originais. Depois crie uma cópia de um objeto de usuário
+acrescentando uma propriedade de status.
+
+[4. DICA] Use spread para criar uma nova estrutura externa; lembre-se de
+que objetos internos podem continuar compartilhados.
+
+  --------------------------
+  AULA 5 — Rest Parameters
+  --------------------------
+
+[1. TEORIA] Rest (…) reúne vários argumentos restantes em um array. Deve
+aparecer no final da lista de parâmetros. É útil quando uma função
+aceita uma quantidade variável de valores. Não confunda com spread: rest
+agrupa; spread expande.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function somar(…numeros) { return
+numeros.reduce((total, n) => total + n, 0); } console.log(somar(2, 4,
+6));
+
+[3. DESAFIO] Crie uma função que receba o nome de uma equipe e uma
+quantidade variável de pontuações. Retorne a soma e a média das
+pontuações.
+
+[4. DICA] Os argumentos variáveis ficam reunidos em um array dentro da
+função.
+
+  ----------------------------
+  AULA 6 — Optional Chaining
+  ----------------------------
+
+[1. TEORIA] Optional chaining (?.) permite acessar uma propriedade,
+chamar uma função ou consultar um índice sem lançar erro quando a parte
+anterior é null ou undefined. Se encontrar uma dessas ausências, a
+expressão retorna undefined. Não substitui toda validação de dados.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const usuario = { contato: null };
+console.log(usuario.contato?.email);
+console.log(usuario.preferencias?.tema);
+
+[3. DESAFIO] Uma resposta de perfil pode não conter endereço ou contato.
+Consulte propriedades aninhadas sem causar erro e apresente uma mensagem
+alternativa quando os dados estiverem ausentes.
+
+[4. DICA] Use ?. no ponto em que uma parte do caminho pode ser null ou
+undefined.
+
+  -----------------------------
+  AULA 7 — Nullish Coalescing
+  -----------------------------
+
+[1. TEORIA] O operador ?? fornece um valor alternativo somente quando o
+valor à esquerda é null ou undefined. Diferentemente de ||, ele preserva
+valores falsy válidos como 0, false e texto vazio. Escolha conforme o
+significado dos dados.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const tentativas = 0; console.log(tentativas
+?? 3); // 0 console.log(tentativas || 3); // 3
+
+[3. DESAFIO] Uma configuração permite definir o número de tentativas. Se
+não houver valor, use três; se o valor for zero, preserve zero.
+Implemente a regra com ?? e compare com ||.
+
+[4. DICA] Pergunte se zero ou false são valores válidos no seu caso. Se
+forem, cuidado com ||.
+
+  ------------------------
+  AULA 8 — Short-circuit
+  ------------------------
+
+[1. TEORIA] Operadores lógicos podem devolver um dos próprios operandos.
+Em A && B, B só é avaliado se A for truthy. Em A || B, B só é avaliado
+se A for falsy. Esse comportamento é chamado de avaliação de
+curto-circuito e pode ser usado para condições e valores alternativos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const usuario = { ativo: true }; usuario.ativo
+&& console.log(“Conta ativa”); const nome = ““; const exibicao = nome
+||”Visitante”; console.log(exibicao);
+
+[3. DESAFIO] Crie uma expressão que só execute uma mensagem quando uma
+conta estiver ativa. Depois escolha um nome alternativo quando o nome
+informado estiver vazio. Explique qual operando é retornado.
+
+[4. DICA] Observe que && e || não retornam necessariamente true ou
+false; podem retornar um dos valores originais.
+
+  --------------------------------------
+  AULA 9 — Métodos avançados de String
+  --------------------------------------
+
+[1. TEORIA] Strings possuem métodos para consultar e transformar textos.
+trim remove espaços das extremidades; split divide em partes e devolve
+um array; replace substitui uma ocorrência ou padrão; startsWith
+verifica o início; includes verifica presença. Strings são imutáveis: os
+métodos devolvem novos valores.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const texto = ” HTML,CSS,JavaScript “; const
+limpo = texto.trim(); const itens = limpo.split(”,“); console.log(itens,
+limpo.startsWith(”HTML”));
+
+[3. DESAFIO] Receba uma linha com nomes de tecnologias separados por
+vírgulas. Remova espaços extras, divida em uma lista e substitua uma
+abreviação por seu nome completo.
+
+[4. DICA] Como strings são imutáveis, guarde o resultado dos métodos em
+uma nova variável.
+
+  -------------------
+  AULA 10 — Módulos
+  -------------------
+
+[1. TEORIA] Módulos dividem um programa em arquivos com
+responsabilidades específicas. export disponibiliza valores; import
+permite utilizá-los em outro arquivo. Há export nomeado e export
+default. Separar o código facilita manutenção, testes e colaboração. O
+ambiente precisa estar configurado para módulos ES.
+
+[2. DEMONSTRAÇÃO PRÁTICA] // calculadora.js export function somar(a, b)
+{ return a + b; } // principal.js import { somar } from
+“./calculadora.js”; console.log(somar(4, 5));
+
+[3. DESAFIO] Divida um pequeno gerenciador de tarefas em três arquivos:
+operações, validações e arquivo principal. Exporte as funções
+necessárias e importe-as no arquivo principal.
+
+[4. DICA] Comece identificando responsabilidades. Cada módulo deve
+oferecer funções relacionadas a um assunto.
+
+  ----------------
+  AULA 11 — Date
+  ----------------
+
+[1. TEORIA] Date representa datas e horários. Pode criar datas,
+consultar componentes e comparar instantes. Meses em vários métodos
+começam em zero. Datas e horários dependem de fuso horário, portanto
+aplicações reais precisam definir como armazenar e apresentar instantes.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const agora = new Date(); console.log(agora);
+const data = new Date(“2026-12-24T12:00:00Z”);
+console.log(data.getFullYear());
+
+[3. DESAFIO] Registre a data de criação de uma tarefa e mostre o ano,
+mês e dia. Compare duas datas para identificar qual ocorreu primeiro.
+Pesquise a diferença entre horário local e UTC.
+
+[4. DICA] Teste com uma data conhecida e confira se o fuso horário
+altera a apresentação.
+
+  ---------------------
+  AULA 12 — Set e Map
+  ---------------------
+
+[1. TEORIA] Set armazena valores únicos, sendo útil para eliminar
+duplicatas. Map armazena pares de chave e valor e aceita chaves de
+diferentes tipos. Set oferece add, has e delete; Map oferece set, get,
+has e delete. São estruturas diferentes de arrays e objetos comuns.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const tecnologias = new Set([“JS”, “CSS”,
+“JS”]); console.log(tecnologias.size); const pontos = new
+Map([[“aluno-1”, 80]]); pontos.set(“aluno-2”, 92);
+console.log(pontos.get(“aluno-1”));
+
+[3. DESAFIO] Receba uma lista de etiquetas com repetições e gere uma
+coleção única com Set. Depois use Map para associar códigos de
+estudantes às pontuações e consultar uma pontuação por código.
+
+[4. DICA] Use Set quando a unicidade for importante; Map quando precisar
+associar chaves e valores.
+
+MINI-PROJETO DO NÍVEL: GERENCIADOR DE TAREFAS MODULAR
+############################################################################
+
+[OBJETIVO] Crie um gerenciador de tarefas separado em módulos. Permita
+criar tarefas, listar, filtrar por status e marcar como concluídas. Use
+objetos e arrays, destructuring para extrair dados, spread para
+atualizar sem alterar indevidamente a estrutura, métodos de string para
+tratar títulos e Set ou Map em uma funcionalidade adequada.
+
+[DICA DO MINI-PROJETO] Dica do mini-projeto: defina primeiro o formato
+de uma tarefa. Depois separe as funções de manipulação em um módulo e
+deixe o arquivo principal responsável por coordenar as ações.
+
+====================================================================================
+NÍVEL 6 — PROGRAMAÇÃO ORIENTADA A OBJETOS (POO)
+====================================================================================
+
+Classificação: Intermediário
+
+Você estudará POO no JavaScript. Mesmo que alguns conceitos sejam
+familiares de C#, observe as particularidades da linguagem.
+
+CONTEÚDO DO NÍVEL
+
+  ---------------------------
+  AULA 1 — Introdução à POO
+  ---------------------------
+
+[1. TEORIA] Programação orientada a objetos organiza dados e
+comportamentos em objetos. Uma classe define uma estrutura; uma
+instância é um objeto criado a partir dela. A POO ajuda a representar
+entidades e responsabilidades, mas nem todo problema precisa ser
+resolvido com classes.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const usuario = { nome: “Lia”, apresentar() {
+return Sou ${this.nome}; } }; console.log(usuario.apresentar());
+
+[3. DESAFIO] Identifique entidades de um sistema de biblioteca e
+descreva quais dados e comportamentos pertencem a cada uma. Ainda não
+precisa criar classes para tudo.
+
+[4. DICA] Comece pelo problema que deseja representar, não pela vontade
+de criar muitas classes.
+
+  ------------------
+  AULA 2 — Classes
+  ------------------
+
+[1. TEORIA] class define uma estrutura que pode ser usada para criar
+instâncias com new. Uma classe pode conter um constructor, propriedades
+e métodos. Classes em JavaScript são uma sintaxe sobre o sistema de
+protótipos da linguagem.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Curso { constructor(nome, nivel) {
+this.nome = nome; this.nivel = nivel; } } const cursoJS = new
+Curso(“JavaScript”, “iniciante”);
+
+[3. DESAFIO] Crie uma classe Livro com título, autor e páginas.
+Instancie três livros diferentes e apresente seus dados.
+
+[4. DICA] A classe descreve a estrutura; cada instância guarda seus
+próprios valores.
+
+  -----------------------
+  AULA 3 — Construtores
+  -----------------------
+
+[1. TEORIA] constructor é executado quando uma instância é criada com
+new. Recebe argumentos e inicializa o estado do objeto. Uma classe só
+pode ter um método constructor. Se não declarar um, existe um construtor
+padrão sem parâmetros.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Produto { constructor(nome, preco) {
+this.nome = nome; this.preco = preco; } } const item = new
+Produto(“Caneta”, 4);
+
+[3. DESAFIO] Crie uma classe Evento cujo construtor receba nome, data e
+capacidade. Crie duas instâncias com dados diferentes.
+
+[4. DICA] Liste quais dados são necessários para uma instância existir e
+coloque-os como parâmetros do constructor.
+
+  ---------------------------------
+  AULA 4 — Propriedades e métodos
+  ---------------------------------
+
+[1. TEORIA] Propriedades representam dados do objeto; métodos
+representam ações. Métodos podem consultar ou modificar propriedades.
+Mantenha cada método relacionado à responsabilidade da classe e evite
+funções enormes que fazem tarefas sem relação.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Contador { constructor() { this.valor =
+0; } incrementar() { this.valor++; } consultar() { return this.valor; }
+} const c = new Contador(); c.incrementar(); console.log(c.consultar());
+
+[3. DESAFIO] Crie uma classe CarteiraPontos com métodos para adicionar
+pontos, retirar pontos válidos e consultar o total. Teste duas
+instâncias independentes.
+
+[4. DICA] Separe o que o objeto sabe (propriedades) do que ele faz
+(métodos).
+
+  ---------------
+  AULA 5 — This
+  ---------------
+
+[1. TEORIA] Em métodos tradicionais de instância, this normalmente
+referencia o objeto que recebeu a chamada do método. O valor de this
+depende de como a função é chamada. Arrow functions não criam seu
+próprio this; elas capturam o this do contexto externo. Essa diferença é
+importante em callbacks.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Perfil { constructor(nome) { this.nome =
+nome; } apresentar() { return Olá, ${this.nome}; } } const perfil = new
+Perfil(“Ari”); console.log(perfil.apresentar());
+
+[3. DESAFIO] Crie uma classe Jogador com nome e pontuação. Faça um
+método que aumente a pontuação e outro que apresente uma frase usando
+this. Verifique que dois jogadores mantêm pontuações diferentes.
+
+[4. DICA] Observe quem está antes do ponto na chamada do método: esse
+objeto é normalmente o receptor de this.
+
+  -------------------------
+  AULA 6 — Encapsulamento
+  -------------------------
+
+[1. TEORIA] Encapsulamento controla como o estado interno pode ser
+consultado ou alterado. Campos privados usam # e só podem ser acessados
+dentro da classe. Métodos públicos podem validar alterações antes de
+atualizar o estado. Isso protege invariantes, como impedir uma
+quantidade negativa.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Estoque { #quantidade = 0;
+adicionar(valor) { if (valor > 0) this.#quantidade += valor; } get
+quantidade() { return this.#quantidade; } }
+
+[3. DESAFIO] Crie uma classe CofreDePontos com saldo privado. Permita
+adicionar apenas valores positivos e consultar o saldo. Tente acessar o
+campo privado de fora da classe.
+
+[4. DICA] Não exponha o estado para alteração livre quando existem
+regras que precisam ser respeitadas.
+
+  ----------------------------
+  AULA 7 — Getters e Setters
+  ----------------------------
+
+[1. TEORIA] Getter permite consultar um valor como se fosse uma
+propriedade; setter intercepta uma atribuição e pode validar o novo
+valor. Eles são úteis para apresentar valores calculados ou proteger
+alterações. Não precisam ser usados em todas as propriedades.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Temperatura { constructor(valor) {
+this._celsius = valor; } get celsius() { return this._celsius; } set
+celsius(valor) { if (valor >= -273.15) this._celsius = valor; } }
+
+[3. DESAFIO] Crie uma classe Configuracao com uma propriedade que só
+aceite um valor dentro de uma faixa permitida. Use getter para consultar
+e setter para validar a alteração.
+
+[4. DICA] Defina claramente qual regra o setter precisa proteger e teste
+tanto um valor válido quanto um inválido.
+
+  ------------------
+  AULA 8 — Herança
+  ------------------
+
+[1. TEORIA] Herança permite criar uma classe derivada de outra. extends
+estabelece a relação; super chama o construtor ou método da classe base.
+A classe derivada herda comportamentos e pode acrescentar
+características. Use herança quando houver uma relação real de
+especialização.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Notificacao { enviar() { return
+“Enviando aviso”; } } class EmailNotificacao extends Notificacao {
+enviarEmail() { return “Enviando email”; } }
+
+[3. DESAFIO] Crie uma classe base Pessoa e classes derivadas Estudante e
+Instrutor. Compartilhe propriedades comuns e acrescente uma propriedade
+específica a cada derivada.
+
+[4. DICA] Coloque na classe base apenas o que realmente é comum às
+classes derivadas.
+
+  -----------------------
+  AULA 9 — Polimorfismo
+  -----------------------
+
+[1. TEORIA] Polimorfismo permite que objetos de classes diferentes
+respondam à mesma chamada de método, cada um com seu comportamento. Uma
+classe derivada pode sobrescrever um método da classe base. Isso permite
+percorrer uma coleção de tipos diferentes usando uma operação comum.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Forma { calcularArea() { return 0; } }
+class Quadrado extends Forma { constructor(lado) { super(); this.lado =
+lado; } calcularArea() { return this.lado ** 2; } }
+
+[3. DESAFIO] Crie classes de formas geométricas que implementem
+calcularArea de maneiras diferentes. Coloque as instâncias em um array e
+percorra a coleção chamando o mesmo método.
+
+[4. DICA] O código que percorre a lista não precisa conhecer todos os
+detalhes internos de cada forma.
+
+  ----------------------
+  AULA 10 — Composição
+  ----------------------
+
+[1. TEORIA] Composição constrói um objeto utilizando outros objetos como
+partes. Em vez de herdar comportamentos, uma classe pode receber ou
+criar componentes que colaboram. Isso ajuda a dividir responsabilidades
+e costuma ser mais flexível quando não existe uma relação de
+especialização.
+
+[2. DEMONSTRAÇÃO PRÁTICA] class Bateria { carregar() { return “Bateria
+carregada”; } } class Dispositivo { constructor(bateria) { this.bateria
+= bateria; } } const dispositivo = new Dispositivo(new Bateria());
+
+[3. DESAFIO] Modele um pedido que contenha um cliente e uma lista de
+produtos. Mantenha cada parte com sua própria responsabilidade e calcule
+o total do pedido.
+
+[4. DICA] Pergunte se uma entidade é realmente um tipo de outra ou se
+apenas contém/usa outra entidade.
+
+MINI-PROJETO DO NÍVEL: GERENCIAMENTO DE FUNCIONÁRIOS
+############################################################################
+
+[OBJETIVO] Desenvolva um sistema simples de funcionários. Tenha uma
+classe base para informações comuns, classes derivadas para funções
+diferentes e métodos que apresentem comportamentos específicos. Use
+encapsulamento para proteger um dado importante e composição para
+associar informações de contato ou departamento. Armazene os
+funcionários em uma coleção e percorra-os usando uma operação comum.
+
+[DICA DO MINI-PROJETO] Dica do mini-projeto: desenhe as entidades antes
+de codificar. Identifique o que é comum, o que é específico e o que deve
+ser composto. Evite criar herança apenas para reaproveitar código.
+
+====================================================================================
+NÍVEL 7 — JAVASCRIPT NO MUNDO REAL
+====================================================================================
+
+Classificação: Intermediário/avançado
+
+Agora você conectará JavaScript a páginas web, formulários,
+armazenamento e ferramentas de depuração.
+
+CONTEÚDO DO NÍVEL
+
+  ----------------------------
+  AULA 1 — Introdução ao DOM
+  ----------------------------
+
+[1. TEORIA] DOM significa Document Object Model. O navegador transforma
+o HTML em uma estrutura de objetos que JavaScript pode consultar e
+modificar. O DOM permite encontrar elementos, alterar conteúdo e
+responder a eventos. Ele é uma representação do documento, não o próprio
+arquivo HTML como texto.
+
+[2. DEMONSTRAÇÃO PRÁTICA] // Em uma página HTML carregada:
+console.log(document.title); console.log(document.body);
+
+[3. DESAFIO] Crie uma página HTML com título, parágrafo e lista. Use
+JavaScript para consultar document.title e document.body e observar a
+estrutura no console.
+
+[4. DICA] Abra as ferramentas de desenvolvedor do navegador e compare a
+árvore de elementos com o HTML escrito.
+
+  -------------------------------
+  AULA 2 — Seleção de elementos
+  -------------------------------
+
+[1. TEORIA] querySelector seleciona o primeiro elemento que corresponde
+a um seletor CSS. querySelectorAll retorna uma NodeList com todos os
+correspondentes. getElementById busca um elemento pelo id. Se nada
+corresponder, querySelector retorna null; verifique antes de acessar
+propriedades.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const titulo =
+document.querySelector(“#titulo”); const botoes =
+document.querySelectorAll(“.acao”); console.log(titulo, botoes);
+
+[3. DESAFIO] Crie uma página com um título, dois botões e três itens de
+lista. Selecione cada grupo com querySelector ou querySelectorAll e
+mostre quantos itens foram encontrados.
+
+[4. DICA] Confirme se o seletor corresponde ao HTML e trate o caso de um
+elemento não encontrado.
+
+  -----------------------------
+  AULA 3 — Manipulação do DOM
+  -----------------------------
+
+[1. TEORIA] Depois de selecionar um elemento, é possível alterar
+textContent, atributos e propriedades. textContent trabalha com texto
+simples. innerHTML interpreta conteúdo como HTML e exige cuidado com
+dados não confiáveis. setAttribute e getAttribute permitem manipular
+atributos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const aviso =
+document.querySelector(“#aviso”); aviso.textContent = “Operação
+concluída”; aviso.setAttribute(“role”, “status”);
+
+[3. DESAFIO] Crie um botão que altere o texto de um aviso na página.
+Acrescente uma mensagem de estado e um botão para restaurar o texto
+original.
+
+[4. DICA] Para exibir texto fornecido por usuários, prefira textContent
+em vez de inserir HTML.
+
+  ---------------------------------
+  AULA 4 — Manipulação de estilos
+  ---------------------------------
+
+[1. TEORIA] JavaScript pode alterar estilos, mas normalmente é melhor
+adicionar ou remover classes CSS com classList. add inclui uma classe;
+remove retira; toggle alterna; contains verifica presença. Assim, a
+aparência fica definida no CSS e JavaScript controla o estado.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const painel =
+document.querySelector(“#painel”); painel.classList.add(“ativo”);
+painel.classList.toggle(“oculto”);
+console.log(painel.classList.contains(“ativo”));
+
+[3. DESAFIO] Crie um painel que possa ser exibido e ocultado por um
+botão. Use uma classe CSS para controlar a aparência e classList para
+alterná-la.
+
+[4. DICA] Deixe as regras visuais no CSS e use JavaScript para alternar
+classes que representam estados.
+
+  ------------------
+  AULA 5 — Eventos
+  ------------------
+
+[1. TEORIA] Eventos representam acontecimentos, como clique, digitação,
+envio de formulário ou carregamento da página. O navegador detecta o
+acontecimento e permite que o código responda. Eventos tornam a página
+interativa.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const botao = document.querySelector(“#acao”);
+botao.addEventListener(“click”, () => { console.log(“Botão acionado”);
+});
+
+[3. DESAFIO] Crie uma interface com um botão de conclusão. Ao clicar,
+altere o texto da página e incremente um contador de ações.
+
+[4. DICA] Identifique qual ação do usuário deve disparar a mudança antes
+de escolher o evento.
+
+  -------------------------
+  AULA 6 — Event Listener
+  -------------------------
+
+[1. TEORIA] addEventListener registra uma função que será chamada quando
+um evento ocorrer em um elemento. É possível registrar listeners
+diferentes para eventos distintos. Evite registrar listeners
+repetidamente dentro de funções que são chamadas muitas vezes sem
+remover os anteriores.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const campo = document.querySelector(“#nome”);
+campo.addEventListener(“input”, () => { console.log(campo.value); });
+
+[3. DESAFIO] Crie um campo de texto e acompanhe a digitação com o evento
+input. Acrescente um botão que limpe o campo e observe os eventos que
+acontecem.
+
+[4. DICA] Registre o listener uma vez e mantenha a função responsável
+pelo evento pequena.
+
+  -----------------------
+  AULA 7 — Event Object
+  -----------------------
+
+[1. TEORIA] O listener recebe um objeto de evento com informações sobre
+o acontecimento. target indica o elemento de origem; currentTarget
+indica o elemento cujo listener está sendo executado. Outros eventos
+podem incluir informações como tecla pressionada ou dados do formulário.
+
+[2. DEMONSTRAÇÃO PRÁTICA]
+document.querySelector(“#acao”).addEventListener(“click”, (evento) => {
+console.log(evento.target); console.log(evento.currentTarget); });
+
+[3. DESAFIO] Crie uma lista de itens clicáveis. Registre o elemento que
+originou o clique e compare target com currentTarget ao usar um listener
+no contêiner da lista.
+
+[4. DICA] Faça o teste clicando no elemento interno e no contêiner para
+perceber a diferença.
+
+  ---------------
+  AULA 8 — JSON
+  ---------------
+
+[1. TEORIA] JSON é um formato textual para representar dados
+estruturados. JSON.stringify converte um valor JavaScript compatível em
+texto JSON. JSON.parse converte texto JSON válido em valores JavaScript.
+JSON não representa diretamente funções, undefined ou todos os tipos
+especiais.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const perfil = { nome: “Lia”, ativo: true };
+const texto = JSON.stringify(perfil); const objeto = JSON.parse(texto);
+console.log(texto, objeto.nome);
+
+[3. DESAFIO] Converta um objeto de perfil para JSON e depois recupere-o.
+Teste também um texto inválido e observe o erro produzido por
+JSON.parse.
+
+[4. DICA] JSON é texto. Para voltar a trabalhar com propriedades, faça o
+parse do texto válido.
+
+  -----------------------
+  AULA 9 — LocalStorage
+  -----------------------
+
+[1. TEORIA] localStorage armazena pares de chave e valor no navegador e
+mantém os dados após fechar a aba. Os valores são strings; use
+JSON.stringify e JSON.parse para objetos e arrays. Não armazene senhas
+ou dados sensíveis: o armazenamento do navegador não é um cofre seguro.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const preferencias = { tema: “escuro” };
+localStorage.setItem(“preferencias”, JSON.stringify(preferencias));
+const texto = localStorage.getItem(“preferencias”); const dados = texto
+? JSON.parse(texto) : null;
+
+[3. DESAFIO] Salve uma preferência de tema no localStorage e recupere-a
+quando a página abrir. Trate o caso em que ainda não há preferência
+salva.
+
+[4. DICA] Verifique se getItem retornou null antes de tentar converter o
+conteúdo.
+
+  --------------------------
+  AULA 10 — SessionStorage
+  --------------------------
+
+[1. TEORIA] sessionStorage também guarda strings por chave, mas os dados
+duram apenas durante a sessão da aba. É adequado para informações
+temporárias de interface, não para dados que precisam permanecer entre
+sessões. Assim como localStorage, não deve guardar segredos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] sessionStorage.setItem(“etapaAtual”, “3”);
+const etapa = sessionStorage.getItem(“etapaAtual”); console.log(etapa);
+
+[3. DESAFIO] Guarde temporariamente a etapa atual de um formulário em
+sessionStorage. Atualize a página e verifique a persistência; depois
+feche a aba e teste uma nova sessão.
+
+[4. DICA] Compare a duração dos dados de sessionStorage com
+localStorage.
+
+  -------------------------------
+  AULA 11 — Tratamento de erros
+  -------------------------------
+
+[1. TEORIA] try envolve código que pode falhar; catch trata um erro;
+finally executa ao final independentemente de sucesso ou falha. throw
+permite lançar um erro intencionalmente. Tratar erros significa prever
+falhas e responder de maneira controlada, não esconder todo erro.
+
+[2. DEMONSTRAÇÃO PRÁTICA] try { const dados = JSON.parse(“{ inválido
+}”); console.log(dados); } catch (erro) { console.log(“Não foi possível
+ler os dados.”); } finally { console.log(“Processamento encerrado.”); }
+
+[3. DESAFIO] Receba um texto que deveria ser JSON. Tente convertê-lo e
+apresente uma mensagem clara quando for inválido. Não deixe que a falha
+interrompa outras operações da página.
+
+[4. DICA] Capture apenas os erros que sabe como tratar e mantenha
+informação útil para depuração.
+
+  ---------------------
+  AULA 12 — Debugging
+  ---------------------
+
+[1. TEORIA] Debugging é investigar e corrigir problemas. O console
+mostra mensagens; breakpoints pausam a execução; a aba Sources/Debugger
+permite avançar linha por linha e observar variáveis. Leia a mensagem e
+a linha do erro, reproduza o problema e teste uma hipótese por vez.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function calcularTotal(preco, quantidade) {
+debugger; return preco * quantidade; } console.log(calcularTotal(10,
+3));
+
+[3. DESAFIO] Receba um código com um erro intencional de cálculo. Use
+breakpoint ou debugger para acompanhar os valores e encontrar em que
+etapa o resultado se torna incorreto. Registre a causa e a correção.
+
+[4. DICA] Não altere várias linhas ao mesmo tempo. Isole o problema e
+observe os valores no momento da execução.
+
+MINI-PROJETO DO NÍVEL: APLICAÇÃO DE GERENCIAMENTO DE TAREFAS
+############################################################################
+
+[OBJETIVO] Crie uma aplicação web com HTML, CSS e JavaScript. Permita
+adicionar tarefas, marcar como concluídas, filtrar e remover. Atualize a
+interface pelo DOM, responda a eventos e salve a lista no localStorage.
+Inclua validação de formulário, mensagens de estado e tratamento de
+erros ao recuperar dados salvos.
+
+[DICA DO MINI-PROJETO] Dica do mini-projeto: defina a estrutura de cada
+tarefa e mantenha uma lista JavaScript como fonte dos dados. Depois de
+cada alteração, atualize o armazenamento e redesenhe a lista na página.
+
+====================================================================================
+NÍVEL 8 — ASSINCRONISMO E PREPARAÇÃO PARA TYPESCRIPT
+====================================================================================
+
+Classificação: Preparação final
+
+Este nível ensina a lidar com operações que terminam depois e consolida
+os conhecimentos necessários para iniciar TypeScript.
+
+CONTEÚDO DO NÍVEL
+
+  --------------------------
+  AULA 1 — Código síncrono
+  --------------------------
+
+[1. TEORIA] Código síncrono executa instruções em sequência. Em geral, a
+próxima instrução espera a atual terminar. Operações demoradas e
+síncronas podem bloquear a interação. Entender a ordem de execução é a
+base para compreender o assincronismo.
+
+[2. DEMONSTRAÇÃO PRÁTICA] console.log(“Primeiro”);
+console.log(“Segundo”); console.log(“Terceiro”);
+
+[3. DESAFIO] Escreva cinco instruções com mensagens numeradas. Antes de
+executar, indique a ordem esperada. Depois inclua uma função síncrona
+que faça um cálculo e observe quando ela termina.
+
+[4. DICA] Leia o código na ordem de execução, não apenas pela
+importância das mensagens.
+
+  ----------------------------
+  AULA 2 — Código assíncrono
+  ----------------------------
+
+[1. TEORIA] Código assíncrono permite iniciar uma operação que terminará
+depois, enquanto o restante do programa pode continuar. É útil para
+rede, temporizadores e leitura de dados. Assíncrono não significa que
+toda instrução roda simultaneamente; o ambiente coordena quando os
+resultados ficam disponíveis.
+
+[2. DEMONSTRAÇÃO PRÁTICA] console.log(“Início”); setTimeout(() =>
+console.log(“Resultado posterior”), 0); console.log(“Continuação”);
+
+[3. DESAFIO] Escreva um exemplo com uma mensagem imediata e outra
+agendada. Preveja a ordem e explique por que o programa não precisa
+parar aguardando o temporizador.
+
+[4. DICA] Identifique qual parte é executada agora e qual função foi
+agendada para depois.
+
+  -----------------------------------
+  AULA 3 — setTimeout e setInterval
+  -----------------------------------
+
+[1. TEORIA] setTimeout agenda uma função para depois de um atraso
+mínimo. setInterval agenda repetições. clearTimeout e clearInterval
+cancelam os agendamentos. O atraso não garante execução exatamente
+naquele instante: a função pode esperar se o ambiente estiver ocupado.
+
+[2. DEMONSTRAÇÃO PRÁTICA] let segundos = 0; const id = setInterval(() =>
+{ segundos++; console.log(segundos); if (segundos === 3)
+clearInterval(id); }, 1000);
+
+[3. DESAFIO] Crie uma contagem de três até zero e mostre uma mensagem ao
+terminar. Cancele o intervalo no momento correto e impeça que ele
+continue executando.
+
+[4. DICA] Guarde o identificador retornado por setInterval para
+conseguir cancelar a repetição.
+
+  ---------------------
+  AULA 4 — Event Loop
+  ---------------------
+
+[1. TEORIA] O Event Loop coordena a execução do JavaScript com tarefas
+agendadas. A pilha de execução precisa estar livre para que callbacks de
+filas sejam processados. Promises usam uma fila de microtarefas, que tem
+prioridade em relação à fila de tarefas comuns, como callbacks de
+temporizadores. O ambiente também participa desse processo.
+
+[2. DEMONSTRAÇÃO PRÁTICA] console.log(“A”); setTimeout(() =>
+console.log(“B”), 0); Promise.resolve().then(() => console.log(“C”));
+console.log(“D”);
+
+[3. DESAFIO] Preveja a ordem das quatro mensagens do exemplo e explique
+o papel da execução síncrona, da microtarefa e do temporizador. Depois
+altere a posição das instruções e compare.
+
+[4. DICA] Resolva a ordem em etapas: primeiro código síncrono; depois
+microtarefas; depois tarefas como o timer.
+
+  ---------------------
+  AULA 5 — Call Stack
+  ---------------------
+
+[1. TEORIA] Call Stack é a pilha de chamadas que registra quais funções
+estão em execução. Quando uma função chama outra, uma nova chamada entra
+na pilha; quando termina, sai. Uma recursão sem condição de parada pode
+causar estouro de pilha. A pilha ajuda a entender rastreamentos de erro.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function terceira() { console.log(“3”); }
+function segunda() { terceira(); } function primeira() { segunda(); }
+primeira();
+
+[3. DESAFIO] Crie três funções em que uma chama a seguinte. Desenhe a
+ordem em que entram e saem da Call Stack. Depois observe o rastreamento
+de chamadas no depurador.
+
+[4. DICA] Imagine uma pilha de pratos: a última chamada colocada é a
+primeira a terminar.
+
+  -------------------
+  AULA 6 — Promises
+  -------------------
+
+[1. TEORIA] Promise representa o resultado futuro de uma operação. Pode
+estar pending, fulfilled ou rejected. resolve conclui com sucesso;
+reject indica falha. then registra tratamento de sucesso, catch trata
+rejeição e finally executa ao final. Uma Promise representa a operação
+futura, não o dado final imediatamente.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const tarefa = new Promise((resolve, reject)
+=> { const sucesso = true; if (sucesso) resolve(“Dados recebidos”); else
+reject(new Error(“Falha”)); }); tarefa.then(console.log).catch((erro) =>
+console.log(erro.message));
+
+[3. DESAFIO] Crie uma Promise que simule a consulta de vagas de um
+curso. Depois de um pequeno atraso, resolva quando houver vagas e
+rejeite quando não houver. Trate os dois resultados.
+
+[4. DICA] Uma Promise precisa terminar em sucesso ou falha. Pense em
+qual condição determina cada resultado.
+
+  --------------------------------
+  AULA 7 — Then, Catch e Finally
+  --------------------------------
+
+[1. TEORIA] then recebe uma função para o sucesso e pode transformar o
+resultado, criando uma nova Promise. catch trata rejeições e também pode
+recuperar o fluxo se retornar um valor. finally executa ao final sem
+receber o resultado como argumento. Encadear Promises exige retornar a
+próxima operação quando necessário.
+
+[2. DEMONSTRAÇÃO PRÁTICA] Promise.resolve(5) .then((valor) => valor * 2)
+.then((resultado) => console.log(resultado)) .catch((erro) =>
+console.error(erro)) .finally(() => console.log(“Fim”));
+
+[3. DESAFIO] Encadeie duas transformações sobre um valor recebido por
+Promise. Inclua uma condição que possa gerar rejeição, trate o erro e
+mostre uma mensagem final em finally.
+
+[4. DICA] Cada then recebe o resultado anterior. Retorne o próximo valor
+para continuar a cadeia.
+
+  ------------------------
+  AULA 8 — Async e Await
+  ------------------------
+
+[1. TEORIA] async declara uma função que sempre retorna uma Promise.
+await espera a resolução de uma Promise antes de continuar aquela
+função, sem bloquear toda a página. Erros podem ser tratados com
+try/catch. Essa sintaxe torna o fluxo assíncrono mais parecido com uma
+sequência de instruções.
+
+[2. DEMONSTRAÇÃO PRÁTICA] function esperar(ms) { return new
+Promise((resolve) => setTimeout(resolve, ms)); } async function
+executar() { console.log(“Aguardando”); await esperar(500);
+console.log(“Concluído”); } executar();
+
+[3. DESAFIO] Reescreva o desafio de consulta de vagas usando uma função
+async e await. Trate sucesso e falha com try/catch e apresente uma
+mensagem final.
+
+[4. DICA] Coloque await diante da Promise que precisa terminar antes da
+próxima etapa.
+
+  --------------------
+  AULA 9 — Fetch API
+  --------------------
+
+[1. TEORIA] fetch realiza requisições HTTP e retorna uma Promise com um
+objeto Response. A resposta precisa ser verificada com response.ok, pois
+erros HTTP como 404 não rejeitam automaticamente a Promise.
+response.json() também é assíncrono e retorna uma Promise.
+
+[2. DEMONSTRAÇÃO PRÁTICA] async function carregar() { const resposta =
+await fetch(“https://jsonplaceholder.typicode.com/users”); if
+(!resposta.ok) throw new Error(HTTP ${resposta.status}); const dados =
+await resposta.json(); console.log(dados); }
+carregar().catch(console.error);
+
+[3. DESAFIO] Consuma uma API pública de demonstração. Mostre três campos
+de cada registro na página e apresente estados de carregamento, sucesso
+e erro. Considere que a conexão pode falhar.
+
+[4. DICA] Verifique response.ok antes de tentar tratar a resposta como
+sucesso.
+
+  ---------------------
+  AULA 10 — APIs REST
+  ---------------------
+
+[1. TEORIA] Uma API permite que aplicações troquem informações. REST é
+um estilo de organização de APIs em torno de recursos. GET consulta;
+POST cria; PUT substitui; PATCH altera parcialmente; DELETE remove. O
+servidor define os endpoints e o formato esperado. Não confunda método
+HTTP com a função JavaScript que faz a requisição.
+
+[2. DEMONSTRAÇÃO PRÁTICA] fetch(“/api/tarefas”, { method: “POST”,
+headers: { “Content-Type”: “application/json” }, body: JSON.stringify({
+titulo: “Estudar” }) });
+
+[3. DESAFIO] Descreva quais requisições seriam necessárias para listar,
+criar, atualizar parcialmente e excluir tarefas em uma API. Depois
+implemente uma requisição GET e uma POST em uma API de teste.
+
+[4. DICA] Comece identificando o recurso e a ação. Escolha o método HTTP
+de acordo com a intenção.
+
+  -------------------------------------------
+  AULA 11 — Tratamento de erros assíncronos
+  -------------------------------------------
+
+[1. TEORIA] Uma Promise rejeitada ou um erro lançado dentro de uma
+função async pode ser tratado com catch ou try/catch. Em fluxos com
+várias etapas, trate erros no ponto em que consegue oferecer uma
+resposta útil. Não transforme todos os erros em sucesso silencioso.
+
+[2. DEMONSTRAÇÃO PRÁTICA] async function carregarDados() { try { const
+resposta = await fetch(“/dados”); if (!resposta.ok) throw new
+Error(“Falha HTTP”); return await resposta.json(); } catch (erro) {
+console.error(“Não foi possível carregar”, erro); return null; } }
+
+[3. DESAFIO] Faça uma função que consulte uma API e trate falha de rede,
+resposta HTTP não bem-sucedida e erro ao interpretar os dados. Mostre
+uma mensagem diferente para a pessoa usuária e mantenha detalhes úteis
+no console.
+
+[4. DICA] Separe falha de rede, falha HTTP e falha ao interpretar os
+dados; elas podem exigir mensagens diferentes.
+
+  ------------------------------------
+  AULA 12 — Manipulação de respostas
+  ------------------------------------
+
+[1. TEORIA] Uma resposta de API pode conter arrays, objetos, campos
+ausentes ou valores inesperados. Depois de converter JSON, leia a
+estrutura com cuidado, verifique propriedades necessárias e transforme
+os dados para o formato usado pela interface. Não confie cegamente em
+dados externos.
+
+[2. DEMONSTRAÇÃO PRÁTICA] const resposta = { id: 7, nome: “Curso JS”,
+ativo: true }; const curso = { id: resposta.id, titulo: resposta.nome,
+disponivel: Boolean(resposta.ativo) }; console.log(curso);
+
+[3. DESAFIO] Receba dados de uma API e transforme cada registro em um
+formato próprio para sua aplicação. Trate um campo ausente e apresente
+apenas as informações necessárias na interface.
+
+[4. DICA] Inspecione primeiro a estrutura real da resposta. Depois
+mapeie os campos para o formato da aplicação.
+
+MINI-PROJETO DO NÍVEL: APLICAÇÃO QUE CONSOME UMA API
+############################################################################
+
+[OBJETIVO] Desenvolva uma aplicação que consulte uma API externa, exiba
+uma lista de informações na página e permita pesquisar ou filtrar os
+resultados. Inclua indicador de carregamento, estado vazio, mensagens de
+erro, tratamento de respostas HTTP e transformação dos dados para um
+formato próprio. Organize as operações em funções.
+
+[DICA DO MINI-PROJETO] Dica do mini-projeto: implemente primeiro uma
+requisição GET e mostre a resposta no console. Depois conecte os dados
+ao DOM. Só então acrescente busca, filtros e estados de carregamento e
+erro.
+
+====================================================================================
+PROJETO GERAL — ACADEMIA INTERATIVA DE APRENDIZAGEM
+====================================================================================
+
+[OBJETIVO] Objetivo: construir uma aplicação web de aprendizagem que
+reúna os conhecimentos dos oito níveis. A aplicação apresenta cursos ou
+trilhas, permite acompanhar aulas, resolver desafios e guardar o
+progresso do estudante. O escopo é grande; desenvolva em etapas e
+mantenha uma versão funcional a cada etapa.
+
+[ESPECIFICAÇÃO E ETAPAS] REQUISITOS FUNCIONAIS 1. Catálogo: representar
+cursos, níveis, aulas e desafios com objetos e arrays. 2. Navegação:
+listar níveis, abrir aulas e avançar ou voltar entre conteúdos. 3.
+Progresso: marcar aulas concluídas, calcular percentual e mostrar o
+estado atual. 4. Desafios: apresentar enunciados, registrar tentativas e
+oferecer dicas graduais sem revelar automaticamente a solução. 5. Busca
+e filtros: localizar aulas por título, nível ou assunto. 6. Interface:
+manipular o DOM, responder a cliques e entradas, validar formulários e
+apresentar estados claros. 7. Persistência local: salvar preferências e
+progresso usando localStorage e JSON. 8. Organização: dividir o código
+em módulos com responsabilidades definidas. 9. Modelagem: usar objetos,
+arrays, funções e classes quando fizer sentido; aplicar composição e
+encapsulamento com moderação. 10. Dados externos: consumir uma API para
+carregar conteúdo complementar ou dados de demonstração. 11. Robustez:
+tratar erros de entrada, armazenamento e requisições; mostrar estados de
+carregamento, sucesso, vazio e falha. 12. Assincronismo: usar fetch,
+Promises e async/await sem bloquear a interface.
+
+ETAPAS SUGERIDAS Etapa 1 — Modele os dados de níveis, aulas e desafios.
+Etapa 2 — Crie a navegação e apresente o conteúdo. Etapa 3 — Implemente
+conclusão de aulas e cálculo de progresso. Etapa 4 — Adicione busca,
+filtros e desafios. Etapa 5 — Salve o progresso no navegador. Etapa 6 —
+Separe o código em módulos e revise responsabilidades. Etapa 7 — Integre
+uma API e trate estados assíncronos. Etapa 8 — Faça testes manuais,
+corrija erros e melhore a acessibilidade.
+
+CRITÉRIOS DE CONCLUSÃO - O estudante consegue navegar pelos oito
+níveis. - O progresso continua após atualizar a página. - As dicas
+ajudam a pensar sem entregar a resposta. - A interface informa o que
+está acontecendo durante carregamentos e erros. - O código está dividido
+em módulos e possui nomes claros. - O projeto usa, de maneira coerente,
+os principais conceitos estudados.
+
+DICA DO PROJETO GERAL Não tente construir tudo de uma vez. Comece com
+uma única tela e três aulas fictícias. Faça a navegação funcionar antes
+de adicionar persistência ou API. Mantenha os dados separados da
+interface: primeiro modele os dados, depois decida como mostrá-los. Ao
+terminar cada etapa, teste o que já funciona antes de acrescentar a
+próxima funcionalidade.
+
+CHECKLIST — PREPARAÇÃO PARA TYPESCRIPT Antes de iniciar TypeScript,
+verifique se você consegue: - declarar variáveis e reconhecer os tipos
+primitivos; - usar operadores, conversões, entrada e saída; - criar
+condições e laços; - escrever funções com parâmetros, argumentos e
+retorno; - compreender escopo, hoisting e callbacks; - manipular arrays,
+objetos e arrays de objetos; - escolher entre map, filter, find,
+findIndex e reduce; - compreender referências, cópias, destructuring,
+spread e rest; - organizar arquivos com export e import; - compreender
+classes, encapsulamento, herança, polimorfismo e composição; - manipular
+DOM, eventos e formulários; - trabalhar com JSON e armazenamento
+local; - investigar e tratar erros; - compreender Call Stack, Event
+Loop, Promises e async/await; - consumir APIs e tratar respostas HTTP.
+
+PRÓXIMA ETAPA: TYPESCRIPT TypeScript acrescenta um sistema de tipos ao
+JavaScript e permite descrever melhor os dados que as funções recebem,
+retornam e manipulam. Ele não substitui os fundamentos de JavaScript:
+amplia a capacidade de analisar e manter programas. Ao iniciar
+TypeScript, os primeiros assuntos serão inferência de tipos, anotações,
+unions, type aliases, interfaces, narrowing e generics.
+
+FIM DO MATERIAL

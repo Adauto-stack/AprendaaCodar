@@ -23,6 +23,15 @@ npm i
 npm run dev
 ```
 
+## Conteúdo da trilha
+
+As teorias, os enunciados, as dicas e as especificações dos projetos são
+carregados de
+[`Instrucoes/guia_javascript_8_niveis_completo.txt`](./Instrucoes/guia_javascript_8_niveis_completo.txt).
+Os exemplos executáveis continuam definidos junto da lógica da trilha em
+`src/lib/learning.ts`, para que cada demonstração e saída esperada funcionem
+no editor isolado.
+
 ## Cadastro e login
 
 Antes de habilitar login por nome de usuário, execute uma vez
@@ -37,6 +46,14 @@ para que o código chegue pelo SMTP configurado. O login não envia código.
 A página inicial apresenta a plataforma; **Vamos aprender** abre o painel da
 jornada. As lições exigem uma conta confirmada. O Laboratório permanece aberto
 para visitantes, sem login.
+
+O navegador mantém a sessão do Supabase e renova a marca de atividade do
+usuário. Se ele voltar após 14 dias sem atividade, será solicitado novo login.
+
+Para reiniciar o progresso do único perfil atual, confira e execute
+[`supabase/reset_single_profile_progress.sql`](./supabase/reset_single_profile_progress.sql)
+no SQL Editor do Supabase. O script interrompe a execução se encontrar mais de
+um perfil.
 
 ## Deploy: Vercel + Render
 
@@ -57,7 +74,7 @@ Render, escolha **New > Blueprint**, conecte este repositório e use o arquivo
 - `SUPABASE_SERVICE_ROLE_KEY`: chave `secret`/`service_role` do Supabase. Este
   valor é secreto: digite-o somente no Render, nunca no Vercel ou no navegador.
 - `WEB_ORIGINS`: origens autorizadas separadas por vírgula, sem barra final,
-  por exemplo `https://seu-projeto.vercel.app,http://localhost:5173`.
+  configure `https://aprendea-codar.vercel.app,http://localhost:5173`.
 
 O endereço HTTPS criado pelo Render será usado como `VITE_BACKEND_URL`.
 
@@ -76,9 +93,10 @@ Depois de alterar variáveis, faça um novo deploy. As variáveis com prefixo
 
 ### 3. URLs de autenticação no Supabase
 
-Em **Authentication > URL Configuration**, defina **Site URL** como o domínio
-de produção da Vercel e adicione em **Redirect URLs** os domínios Vercel usados
-em produção/preview e `http://localhost:5173/**` para desenvolvimento.
+Em **Authentication > URL Configuration**, defina **Site URL** como
+`https://aprendea-codar.vercel.app` e adicione em **Redirect URLs**
+`https://aprendea-codar.vercel.app/**`, os domínios Vercel usados em preview e
+`http://localhost:5173/**` para desenvolvimento.
 Confirme também que **Confirm email** está ativo e que o template de cadastro
 usa `{{ .Token }}`.
 
