@@ -22,3 +22,14 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Cadastro e login
+
+Antes de habilitar login por nome de usuário, execute uma vez
+[`supabase/alter_profiles_add_username.sql`](./supabase/alter_profiles_add_username.sql)
+no SQL Editor do Supabase. A alteração adiciona um nome de usuário único; contas
+existentes continuam podendo entrar com e-mail.
+
+O cadastro usa a confirmação de e-mail do Supabase com código de seis dígitos.
+Mantenha **Confirm email** ativo e o template de confirmação usando `{{ .Token }}`
+para que o código chegue pelo SMTP configurado. O login não envia código.

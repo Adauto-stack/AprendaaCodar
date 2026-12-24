@@ -14,4 +14,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches lesson links used throughout the learning journey", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/aula/1");
+
+    expect(matches.at(-1)?.routeId).toBe("/aula/$id");
+  });
 });

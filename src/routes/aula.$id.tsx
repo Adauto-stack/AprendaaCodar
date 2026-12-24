@@ -1,0 +1,196 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, LockKeyhole, Play, Sparkles, Zap } from 'lucide-react';
+import { CodeEditor } from '@/components/learning/code-editor';
+import { Mascot } from '@/components/learning/mascot';
+import { Shell, type CompleteLesson, type Player } from '@/components/learning/shell';
+import { canOpenLesson, lessons, levels, validateResult } from '@/lib/learning';
+import type { Lesson } from '@/lib/learning';
+
+export const Route = createFileRoute('/aula/$id')({
+  head: () => ({
+    meta: [
+      { title: 'Fase — AprendeaCodar' },
+      { name: 'description', content: 'Aprenda JavaScript com teoria, exemplos práticos e desafios.' },
+      { property: 'og:title', content: 'Fase — AprendeaCodar' },
+      { property: 'og:description', content: 'Aprenda, pratique e evolua em JavaScript.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+    ],
+  }),
+  component: LessonPage,
+});
+
+function LessonPage() {
+  const { id } = Route.useParams();
+  const lesson = lessons.find((item) => item.id === Number(id));
+
+  if (!lesson) {
+    return (
+      <Shell>
+        {(player) => (
+          <section className="lesson-not-found">
+            <LockKeyhole size={32} />
+            <h1>Esta fase ainda não existe.</h1>
+            <p>Volte à trilha para escolher uma missão disponível.</p>
+            <Link className="arcade-button" to="/trilha">Voltar à jornada</Link>
+            <span className="sr-only">{player.name}</span>
+          </section>
+        )}
+      </Shell>
+    );
+  }
+
+  return (
+    <Shell>
+      {(player, completeLesson) => (
+        <LessonContent lesson={lesson} player={player} completeLesson={completeLesson} />
+      )}
+    </Shell>
+  );
+}
+
+function LessonContent({
+  lesson,
+  player,
+  completeLesson,
+}: {
+  lesson: Lesson;
+  player: Player;
+  completeLesson: CompleteLesson;
+}) {
+  const [passed, setPassed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const level = levels.find((item) => item.id === lesson.level)!;
+  const lessonIndex = lessons.findIndex((item) => item.id === lesson.id);
+  const previous = lessons[lessonIndex - 1];
+  const next = lessons[lessonIndex + 1];
+  const completed = player.completed.includes(lesson.id);
+  const unlocked = canOpenLesson(lesson.id, player.completed);
+
+  async function finishLesson() {
+    setSaving(true);
+    setSaveError('');
+    try {
+      await completeLesson(lesson.id);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Não foi possível salvar seu progresso. Tente novamente.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!unlocked) {
+    return (
+      <section className="lesson-not-found">
+        <LockKeyhole size={32} />
+        <span className="eyebrow">FASE BLOQUEADA</span>
+        <h1>Uma missão de cada vez.</h1>
+        <p>Conclua a fase anterior para abrir este desafio e continuar sua aventura.</p>
+        <Link className="arcade-button" to="/aula/$id" params={{ id: String(lesson.id - 1) }}>
+          Ir para a fase anterior
+        </Link>
+      </section>
+    );
+  }
+
+  return (
+    <div className="lesson-page">
+      <Link className="back-link" to="/trilha"><ArrowLeft size={16} /> Minha jornada</Link>
+      <header className="lesson-heading">
+        <div>
+          <div className="eyebrow">NÍVEL {String(lesson.level).padStart(2, '0')} · FASE {String(lesson.number).padStart(2, '0')}</div>
+          <h1>{lesson.title}</h1>
+          <p>{lesson.detail}</p>
+        </div>
+        <div className="lesson-xp"><Zap size={16} /> +100 XP</div>
+      </header>
+
+      <nav className="lesson-steps" aria-label="Etapas da fase">
+        <a href="#teoria"><span>01</span><BookOpen size={15} /> Teoria</a>
+        <a href="#exemplo"><span>02</span><Play size={15} /> Na prática</a>
+        <a href="#desafio"><span>03</span><Sparkles size={15} /> Desafio</a>
+      </nav>
+
+      <section className="lesson-card" id="teoria">
+        <div className="lesson-section-heading">
+          <span className="lesson-section-icon"><BookOpen size={18} /></span>
+          <div><span className="eyebrow">ENTENDA O CONCEITO</span><h2>Primeiro, a ideia.</h2></div>
+        </div>
+        <p className="lesson-theory">{lesson.theory}</p>
+        <div className="mentor-tip">
+          <Mascot className="lesson-mascot" alt="Neto, mascote da aventura" />
+          <div><strong>Dica do Neto</strong><p>Antes de executar, tente prever o resultado. Pensar passo a passo é um superpoder de quem programa!</p></div>
+        </div>
+      </section>
+
+      <section className="lesson-card" id="exemplo">
+        <div className="lesson-section-heading">
+          <span className="lesson-section-icon"><Play size={18} /></span>
+          <div><span className="eyebrow">DO CONCEITO AO CÓDIGO</span><h2>Agora, veja na prática.</h2></div>
+        </div>
+        <p className="lesson-detail">{lesson.detail}</p>
+        <div className="lesson-example">
+          <div className="lesson-example-bar"><span>EXEMPLO.JS</span><span>JAVASCRIPT</span></div>
+          <pre><code>{lesson.example}</code></pre>
+        </div>
+        <div className="example-result"><Check size={15} /><span>Resultado esperado</span><code>{lesson.expected}</code></div>
+      </section>
+
+      <section className="lesson-card lesson-challenge" id="desafio">
+        <div className="lesson-section-heading">
+          <span className="lesson-section-icon"><Sparkles size={18} /></span>
+          <div><span className="eyebrow">{lesson.project ? 'MISSÃO FINAL DO NÍVEL' : 'HORA DE JOGAR'}</span><h2>{lesson.project ? 'Mini-projeto' : 'Sua vez de codar.'}</h2></div>
+        </div>
+        <p className="lesson-detail">{lesson.challenge}</p>
+        <CodeEditor
+          key={lesson.id}
+          initialCode={lesson.starter}
+          dom={lesson.level === 7}
+          onResult={(code, output, error) => setPassed(!error && validateResult(lesson, code, output))}
+        />
+        {passed && !completed && (
+          <div className="challenge-success" role="status">
+            <Check size={18} /><span>Desafio concluído! Você encontrou a lógica da fase.</span>
+          </div>
+        )}
+        {saveError && <p className="challenge-error" role="alert">{saveError}</p>}
+        <div className="lesson-completion">
+          {completed ? (
+            <span className="lesson-completed"><Check size={16} /> Fase concluída</span>
+          ) : (
+            <button className="arcade-button" disabled={!passed || saving} onClick={finishLesson}>
+              {saving ? 'Salvando…' : 'Concluir fase'} <Check size={16} />
+            </button>
+          )}
+          {next ? (
+            <Link
+              className={`next-lesson-link ${completed ? '' : 'disabled'}`}
+              aria-disabled={!completed}
+              tabIndex={completed ? undefined : -1}
+              to="/aula/$id"
+              params={{ id: String(next.id) }}
+              onClick={(event) => { if (!completed) event.preventDefault(); }}
+            >
+              {next.level === lesson.level ? 'Próxima fase' : 'Próximo nível'} <ArrowRight size={16} />
+            </Link>
+          ) : (
+            <Link className="next-lesson-link" to="/trilha">Ver minha jornada <ArrowRight size={16} /></Link>
+          )}
+        </div>
+        {lesson.project && <p className="level-finish-note">Conclua este mini-projeto para liberar o próximo nível.</p>}
+      </section>
+
+      <footer className="lesson-navigation">
+        {previous ? (
+          <Link to="/aula/$id" params={{ id: String(previous.id) }}><ArrowLeft size={15} /> Fase anterior</Link>
+        ) : <span />}
+        <span>{level.title} · {lesson.number} de {level.lessons.length}</span>
+        {next && completed ? (
+          <Link to="/aula/$id" params={{ id: String(next.id) }}>{next.level === lesson.level ? 'Próxima fase' : 'Próximo nível'} <ArrowRight size={15} /></Link>
+        ) : <span />}
+      </footer>
+    </div>
+  );
+}

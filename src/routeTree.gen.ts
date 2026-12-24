@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConquistasRouteImport } from './routes/conquistas'
 import { Route as LaboratorioRouteImport } from './routes/laboratorio'
 import { Route as TrilhaRouteImport } from './routes/trilha'
+import { Route as AulaIdRouteImport } from './routes/aula.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const TrilhaRoute = TrilhaRouteImport.update({
   path: '/trilha',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AulaIdRoute = AulaIdRouteImport.update({
+  id: '/aula/$id',
+  path: '/aula/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/conquistas': typeof ConquistasRoute
   '/laboratorio': typeof LaboratorioRoute
   '/trilha': typeof TrilhaRoute
+  '/aula/$id': typeof AulaIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/conquistas': typeof ConquistasRoute
   '/laboratorio': typeof LaboratorioRoute
   '/trilha': typeof TrilhaRoute
+  '/aula/$id': typeof AulaIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,15 @@ export interface FileRoutesById {
   '/conquistas': typeof ConquistasRoute
   '/laboratorio': typeof LaboratorioRoute
   '/trilha': typeof TrilhaRoute
+  '/aula/$id': typeof AulaIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/conquistas' | '/laboratorio' | '/trilha'
+  fullPaths: '/' | '/conquistas' | '/laboratorio' | '/trilha' | '/aula/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/conquistas' | '/laboratorio' | '/trilha'
-  id: '__root__' | '/' | '/conquistas' | '/laboratorio' | '/trilha'
+  to: '/' | '/conquistas' | '/laboratorio' | '/trilha' | '/aula/$id'
+  id:
+    '__root__' | '/' | '/conquistas' | '/laboratorio' | '/trilha' | '/aula/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +77,7 @@ export interface RootRouteChildren {
   ConquistasRoute: typeof ConquistasRoute
   LaboratorioRoute: typeof LaboratorioRoute
   TrilhaRoute: typeof TrilhaRoute
+  AulaIdRoute: typeof AulaIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +110,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrilhaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aula/$id': {
+      id: '/aula/$id'
+      path: '/aula/$id'
+      fullPath: '/aula/$id'
+      preLoaderRoute: typeof AulaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +125,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConquistasRoute: ConquistasRoute,
   LaboratorioRoute: LaboratorioRoute,
   TrilhaRoute: TrilhaRoute,
+  AulaIdRoute: AulaIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
