@@ -22,4 +22,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/aula/$id");
   });
+
+  it("matches the authenticated learning dashboard separately from the intro page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/aprender");
+
+    expect(matches.at(-1)?.routeId).toBe("/aprender");
+  });
 });

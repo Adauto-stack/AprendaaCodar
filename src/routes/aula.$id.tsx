@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, LockKeyhole, Play, Sparkles, Zap } from 'lucide-react';
 import { CodeEditor } from '@/components/learning/code-editor';
+import { AuthDialog } from '@/components/learning/auth-dialog';
 import { Mascot } from '@/components/learning/mascot';
 import { Shell, type CompleteLesson, type Player } from '@/components/learning/shell';
 import { canOpenLesson, lessons, levels, validateResult } from '@/lib/learning';
@@ -23,6 +24,7 @@ export const Route = createFileRoute('/aula/$id')({
 
 function LessonPage() {
   const { id } = Route.useParams();
+  const [authMode, setAuthMode] = useState<'signup' | 'login' | null>(null);
   const lesson = lessons.find((item) => item.id === Number(id));
 
   if (!lesson) {
@@ -43,10 +45,68 @@ function LessonPage() {
 
   return (
     <Shell>
-      {(player, completeLesson) => (
-        <LessonContent lesson={lesson} player={player} completeLesson={completeLesson} />
-      )}
+      {(player, completeLesson) =>
+        player.id ? (
+          <LessonContent
+            lesson={lesson}
+            player={player}
+            completeLesson={completeLesson}
+          />
+        ) : (
+          <LessonAccessGate
+            authMode={authMode}
+            onAuthModeChange={setAuthMode}
+          />
+        )
+      }
     </Shell>
+  );
+}
+
+function LessonAccessGate({
+  authMode,
+  onAuthModeChange,
+}: {
+  authMode: 'signup' | 'login' | null;
+  onAuthModeChange: (mode: 'signup' | 'login' | null) => void;
+}) {
+  return (
+    <section className="lesson-access-gate">
+      <span className="lesson-gate-icon"><LockKeyhole size={25} /></span>
+      <span className="eyebrow">FASE EXCLUSIVA PARA AVENTUREIROS CADASTRADOS</span>
+      <h1>Crie sua conta para abrir esta lição.</h1>
+      <p>
+        Seu cadastro salva as fases concluídas e libera os desafios da trilha.
+        Quer experimentar antes? O laboratório continua aberto sem login.
+      </p>
+      <div className="lesson-gate-actions">
+        <button
+          className="arcade-button"
+          type="button"
+          onClick={() => onAuthModeChange('signup')}
+        >
+          Criar minha conta <ArrowRight size={16} />
+        </button>
+        <button
+          className="lesson-gate-login"
+          type="button"
+          onClick={() => onAuthModeChange('login')}
+        >
+          Já tenho uma conta
+        </button>
+      </div>
+      <Link className="lesson-gate-lab" to="/laboratorio">
+        <Play size={15} /> Ir ao laboratório de testes
+      </Link>
+      {authMode && (
+        <AuthDialog
+          key={authMode}
+          initial={authMode}
+          open
+          onOpenChange={(open) => !open && onAuthModeChange(null)}
+        />
+      )}
+    </section>
   );
 }
 

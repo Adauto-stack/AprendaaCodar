@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AprenderRouteImport } from './routes/aprender'
 import { Route as ConquistasRouteImport } from './routes/conquistas'
 import { Route as LaboratorioRouteImport } from './routes/laboratorio'
 import { Route as TrilhaRouteImport } from './routes/trilha'
@@ -18,6 +19,11 @@ import { Route as AulaIdRouteImport } from './routes/aula.$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AprenderRoute = AprenderRouteImport.update({
+  id: '/aprender',
+  path: '/aprender',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConquistasRoute = ConquistasRouteImport.update({
@@ -43,6 +49,7 @@ const AulaIdRoute = AulaIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aprender': typeof AprenderRoute
   '/conquistas': typeof ConquistasRoute
   '/laboratorio': typeof LaboratorioRoute
   '/trilha': typeof TrilhaRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aprender': typeof AprenderRoute
   '/conquistas': typeof ConquistasRoute
   '/laboratorio': typeof LaboratorioRoute
   '/trilha': typeof TrilhaRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aprender': typeof AprenderRoute
   '/conquistas': typeof ConquistasRoute
   '/laboratorio': typeof LaboratorioRoute
   '/trilha': typeof TrilhaRoute
@@ -65,15 +74,24 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/conquistas' | '/laboratorio' | '/trilha' | '/aula/$id'
+  fullPaths:
+    '/' | '/aprender' | '/conquistas' | '/laboratorio' | '/trilha' | '/aula/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/conquistas' | '/laboratorio' | '/trilha' | '/aula/$id'
+  to:
+    '/' | '/aprender' | '/conquistas' | '/laboratorio' | '/trilha' | '/aula/$id'
   id:
-    '__root__' | '/' | '/conquistas' | '/laboratorio' | '/trilha' | '/aula/$id'
+    | '__root__'
+    | '/'
+    | '/aprender'
+    | '/conquistas'
+    | '/laboratorio'
+    | '/trilha'
+    | '/aula/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AprenderRoute: typeof AprenderRoute
   ConquistasRoute: typeof ConquistasRoute
   LaboratorioRoute: typeof LaboratorioRoute
   TrilhaRoute: typeof TrilhaRoute
@@ -87,6 +105,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aprender': {
+      id: '/aprender'
+      path: '/aprender'
+      fullPath: '/aprender'
+      preLoaderRoute: typeof AprenderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/conquistas': {
@@ -122,6 +147,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AprenderRoute: AprenderRoute,
   ConquistasRoute: ConquistasRoute,
   LaboratorioRoute: LaboratorioRoute,
   TrilhaRoute: TrilhaRoute,

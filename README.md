@@ -33,3 +33,7 @@ existentes continuam podendo entrar com e-mail.
 O cadastro usa a confirmação de e-mail do Supabase com código de seis dígitos.
 Mantenha **Confirm email** ativo e o template de confirmação usando `{{ .Token }}`
 para que o código chegue pelo SMTP configurado. O login não envia código.
+
+A página inicial apresenta a plataforma; **Vamos aprender** abre o painel da
+jornada. As lições exigem uma conta confirmada. O Laboratório permanece aberto
+para visitantes, sem login.
