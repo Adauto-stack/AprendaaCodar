@@ -57,6 +57,7 @@ faz o mega projeto final.
 - **ESLint** e **Prettier**
 - **Vercel** para o frontend
 - **Render** para a API auxiliar de login por nome de usuário
+- **Resend** para o envio de e-mails
 
 ## Estrutura do projeto
 
