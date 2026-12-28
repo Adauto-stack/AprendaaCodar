@@ -1,12 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import {
   emailSchema,
@@ -40,9 +35,7 @@ export function AuthDialog({
   const [mode, setMode] = useState<AuthMode>(initial);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [verificationEmail, setVerificationEmail] = useState<string | null>(
-    null,
-  );
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const [verificationCode, setVerificationCode] = useState("");
 
   function changeMode(nextMode: AuthMode) {
@@ -152,9 +145,7 @@ export function AuthDialog({
         type: "email",
       });
       if (error) {
-        throw new Error(
-          "Código inválido ou expirado. Confira o e-mail e tente novamente.",
-        );
+        throw new Error("Código inválido ou expirado. Confira o e-mail e tente novamente.");
       }
       onOpenChange(false);
     } catch (error) {
@@ -177,22 +168,6 @@ export function AuthDialog({
       setMessage("Se o cadastro ainda estiver pendente, um novo código foi enviado.");
     } catch (error) {
       setMessage(messageFor(error, "Não foi possível reenviar o código."));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function social() {
-    setBusy(true);
-    setMessage("");
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin },
-      });
-      if (error) throw error;
-    } catch (error) {
-      setMessage(messageFor(error, "O acesso não foi concluído. Tente novamente."));
     } finally {
       setBusy(false);
     }
@@ -232,20 +207,13 @@ export function AuthDialog({
                 placeholder="000000"
                 required
                 value={verificationCode}
-                onChange={(event) =>
-                  setVerificationCode(event.target.value.replace(/\D/g, ""))
-                }
+                onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, ""))}
               />
             </label>
             <Button disabled={busy} className="arcade-button">
               {busy ? "Verificando…" : "Confirmar e-mail"}
             </Button>
-            <button
-              className="auth-text-button"
-              type="button"
-              disabled={busy}
-              onClick={resendCode}
-            >
+            <button className="auth-text-button" type="button" disabled={busy} onClick={resendCode}>
               Reenviar código
             </button>
             <button
@@ -283,9 +251,7 @@ export function AuthDialog({
                     required
                   />
                 </label>
-                <p className="field-hint">
-                  Único, sem espaços; use letras, números ou sublinhado.
-                </p>
+                <p className="field-hint">Único, sem espaços; use letras, números ou sublinhado.</p>
               </>
             )}
             {mode === "forgot" ? (
@@ -334,11 +300,7 @@ export function AuthDialog({
                     maxLength={128}
                     minLength={mode === "signup" ? 6 : undefined}
                     name="password"
-                    placeholder={
-                      mode === "signup"
-                        ? "Pelo menos 6 caracteres"
-                        : "Sua senha"
-                    }
+                    placeholder={mode === "signup" ? "Pelo menos 6 caracteres" : "Sua senha"}
                     required
                     type="password"
                   />
@@ -375,39 +337,6 @@ export function AuthDialog({
           <p role="status" className="form-message">
             {message}
           </p>
-        )}
-
-        {!verificationEmail && mode !== "forgot" && (
-          <>
-            <div className="divider-label">ou continue com</div>
-            <Button
-              className="google-button"
-              variant="outline"
-              disabled={busy}
-              type="button"
-              onClick={social}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-                />
-              </svg>
-              Continuar com Google
-            </Button>
-          </>
         )}
 
         <div className="auth-switch">
