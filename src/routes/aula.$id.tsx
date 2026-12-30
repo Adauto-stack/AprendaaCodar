@@ -25,6 +25,7 @@ import {
   levels,
   validateResult,
 } from "@/lib/learning";
+import { lessonDraftKey } from "@/lib/code-drafts";
 import type { Lesson } from "@/lib/learning";
 
 export const Route = createFileRoute("/aula/$id")({
@@ -480,6 +481,7 @@ function LessonContent({
             key={lesson.id}
             initialCode={lesson.starter}
             dom={lesson.level >= 7}
+            persistenceKey={lessonDraftKey(player.id, lesson.id)}
             onResult={(code, output, error) =>
               setPassedLessonId(
                 !error && validateResult(lesson, code, output)

@@ -4,6 +4,7 @@ import TypeScriptWorker from "monaco-editor/language/typescript/ts.worker.js?wor
 import { Check, Code2, Globe, Play, RotateCcw, Sparkles, Terminal } from "lucide-react";
 import type * as Monaco from "monaco-editor";
 import { Button } from "@/components/ui/button";
+import { readCodeDraft, saveCodeDraft } from "@/lib/code-drafts";
 import { sandboxDocument, type SandboxStorageState } from "@/lib/code-runner";
 
 function isStorageState(value: unknown): value is SandboxStorageState {
@@ -23,6 +24,7 @@ type CodeEditorProps = {
   initialCode: string;
   dom?: boolean;
   language?: string;
+  persistenceKey?: string;
   onResult?: (code: string, output: string, error: string | null) => void;
 };
 
@@ -32,6 +34,7 @@ export function CodeEditor({
   initialCode,
   dom = false,
   language = "javascript",
+  persistenceKey,
   onResult,
 }: CodeEditorProps) {
   const [running, setRunning] = useState(false);
@@ -43,6 +46,7 @@ export function CodeEditor({
   const [editorLoadError, setEditorLoadError] = useState<string | null>(null);
   const [formatting, setFormatting] = useState(false);
   const [formatMessage, setFormatMessage] = useState("");
+  const [draftMessage, setDraftMessage] = useState("");
   const editorHost = useRef<HTMLDivElement>(null);
   const editor = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -148,8 +152,20 @@ export function CodeEditor({
       });
 
       monaco.editor.setTheme(MONACO_THEME);
+      let startingCode = initialCode;
+      if (persistenceKey) {
+        try {
+          startingCode = readCodeDraft(persistenceKey, initialCode);
+          if (startingCode !== initialCode) {
+            setDraftMessage("Rascunho recuperado deste navegador");
+          }
+        } catch {
+          setDraftMessage("Não foi possível recuperar o rascunho local.");
+        }
+      }
+
       const instance = monaco.editor.create(editorHost.current, {
-        value: initialCode,
+        value: startingCode,
         language,
         ariaLabel: "Editor de código",
         automaticLayout: true,
@@ -183,6 +199,14 @@ export function CodeEditor({
         codeRef.current = value;
         setFinished(false);
         setFormatMessage("");
+        if (persistenceKey) {
+          try {
+            saveCodeDraft(persistenceKey, value);
+            setDraftMessage("Rascunho salvo neste navegador");
+          } catch {
+            setDraftMessage("Não foi possível salvar o rascunho local.");
+          }
+        }
         callback.current?.(value, "", "Código alterado");
       });
 
@@ -213,7 +237,7 @@ export function CodeEditor({
       editor.current?.dispose();
       editor.current = null;
     };
-  }, [formatEditorCode, initialCode, language]);
+  }, [formatEditorCode, initialCode, language, persistenceKey]);
 
   useEffect(
     () => () => {
@@ -344,7 +368,7 @@ export function CodeEditor({
         <span>UTF-8</span>
         <span>Espaços: 2</span>
         <span className="editor-format-status" role="status">
-          {formatMessage}
+          {formatMessage || draftMessage}
         </span>
       </div>
       <div className="editor-actions">

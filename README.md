@@ -19,6 +19,7 @@ o que facilita a manutenção e a atualização das lições.
 - Lições separadas em teoria, prática e desafio.
 - Teoria longa dividida em várias páginas.
 - Editor de código com console e visualização de páginas.
+- Rascunhos dos desafios salvos por usuário e fase neste navegador.
 - Execução isolada de JavaScript no navegador.
 - Desafios com validação da saída e das técnicas aprendidas.
 - Opção de saída esperada e dicas nos desafios e projetos.
