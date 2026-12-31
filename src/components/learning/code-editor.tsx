@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import CSSWorker from "monaco-editor/language/css/css.worker.js?worker";
 import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
+import HTMLWorker from "monaco-editor/language/html/html.worker.js?worker";
 import TypeScriptWorker from "monaco-editor/language/typescript/ts.worker.js?worker";
 import { Check, Code2, Globe, Play, RotateCcw, Sparkles, Terminal } from "lucide-react";
 import type * as Monaco from "monaco-editor";
@@ -25,16 +27,24 @@ type CodeEditorProps = {
   dom?: boolean;
   language?: string;
   persistenceKey?: string;
+  pageFiles?: { html: string; css: string; editable?: boolean };
   onResult?: (code: string, output: string, error: string | null) => void;
 };
 
+type EditorFile = "javascript" | "html" | "css";
+
 const MONACO_THEME = "aprendea-codar-dark";
+const DEFAULT_PAGE_FILES = {
+  html: '<main class="lesson-card">\n  <span class="lesson-label">MISSÃO EM ANDAMENTO</span>\n  <h1 id="titulo">Minha aventura</h1>\n  <p id="mensagem">Edite o JavaScript para dar vida a esta página.</p>\n  <button id="acao" type="button">Interagir</button>\n  <output id="resultado" aria-live="polite"></output>\n  <ul id="lista"></ul>\n</main>',
+  css: "body {\n  margin: 0;\n  padding: 24px;\n  background: #f5f0ff;\n  color: #282139;\n  font-family: system-ui, sans-serif;\n}\n\n.lesson-card {\n  max-width: 520px;\n  margin: 0 auto;\n  padding: 24px;\n  border: 1px solid #e4d9f4;\n  border-radius: 16px;\n  background: white;\n  box-shadow: 0 12px 32px #39225c18;\n}\n\n.lesson-label {\n  color: #7956ad;\n  font-size: 12px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n}\n\nbutton {\n  padding: 10px 16px;\n  border: 0;\n  border-radius: 8px;\n  background: #7650ac;\n  color: white;\n  font: inherit;\n  cursor: pointer;\n}\n\noutput {\n  display: block;\n  margin-top: 12px;\n}",
+};
 
 export function CodeEditor({
   initialCode,
   dom = false,
   language = "javascript",
   persistenceKey,
+  pageFiles,
   onResult,
 }: CodeEditorProps) {
   const [running, setRunning] = useState(false);
@@ -47,12 +57,20 @@ export function CodeEditor({
   const [formatting, setFormatting] = useState(false);
   const [formatMessage, setFormatMessage] = useState("");
   const [draftMessage, setDraftMessage] = useState("");
+  const [activeFile, setActiveFile] = useState<EditorFile>("javascript");
   const editorHost = useRef<HTMLDivElement>(null);
   const editor = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
+  const models = useRef<Partial<Record<EditorFile, Monaco.editor.ITextModel>>>({});
   const frame = useRef<HTMLIFrameElement>(null);
   const active = useRef("");
+  const completedRun = useRef("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const codeRef = useRef(initialCode);
+  const activeFileRef = useRef<EditorFile>("javascript");
+  const pageFilesRef = useRef({
+    html: pageFiles?.html ?? DEFAULT_PAGE_FILES.html,
+    css: pageFiles?.css ?? DEFAULT_PAGE_FILES.css,
+  });
   const formattingRef = useRef(false);
   const callback = useRef(onResult);
   const storage = useRef<SandboxStorageState>({
@@ -64,7 +82,8 @@ export function CodeEditor({
   const formatEditorCode = useCallback(async () => {
     const currentEditor = editor.current;
     const model = currentEditor?.getModel();
-    if (!currentEditor || !model || formattingRef.current) return;
+    if (!currentEditor || !model || activeFileRef.current !== "javascript" || formattingRef.current)
+      return;
 
     formattingRef.current = true;
     setFormatting(true);
@@ -111,7 +130,11 @@ export function CodeEditor({
         getWorker: (_moduleId, label) =>
           label === "javascript" || label === "typescript"
             ? new TypeScriptWorker()
-            : new EditorWorker(),
+            : label === "html"
+              ? new HTMLWorker()
+              : label === "css" || label === "scss" || label === "less"
+                ? new CSSWorker()
+                : new EditorWorker(),
       };
 
       const monaco = await import("monaco-editor");
@@ -164,9 +187,25 @@ export function CodeEditor({
         }
       }
 
+      const javascriptModel = monaco.editor.createModel(startingCode, language);
+      const fileModels: Partial<Record<EditorFile, Monaco.editor.ITextModel>> = {
+        javascript: javascriptModel,
+      };
+      if (dom) {
+        fileModels.html = monaco.editor.createModel(
+          pageFiles?.html ?? DEFAULT_PAGE_FILES.html,
+          "html",
+        );
+        fileModels.css = monaco.editor.createModel(pageFiles?.css ?? DEFAULT_PAGE_FILES.css, "css");
+      }
+      models.current = fileModels;
+      pageFilesRef.current = {
+        html: pageFiles?.html ?? DEFAULT_PAGE_FILES.html,
+        css: pageFiles?.css ?? DEFAULT_PAGE_FILES.css,
+      };
+
       const instance = monaco.editor.create(editorHost.current, {
-        value: startingCode,
-        language,
+        model: javascriptModel,
         ariaLabel: "Editor de código",
         automaticLayout: true,
         bracketPairColorization: { enabled: true },
@@ -196,18 +235,25 @@ export function CodeEditor({
 
       instance.onDidChangeModelContent(() => {
         const value = instance.getValue();
-        codeRef.current = value;
+        invalidateCurrentRun();
         setFinished(false);
         setFormatMessage("");
-        if (persistenceKey) {
-          try {
-            saveCodeDraft(persistenceKey, value);
-            setDraftMessage("Rascunho salvo neste navegador");
-          } catch {
-            setDraftMessage("Não foi possível salvar o rascunho local.");
+        if (activeFileRef.current === "javascript") {
+          codeRef.current = value;
+          if (persistenceKey) {
+            try {
+              saveCodeDraft(persistenceKey, value);
+              setDraftMessage("Rascunho salvo neste navegador");
+            } catch {
+              setDraftMessage("Não foi possível salvar o rascunho local.");
+            }
           }
+          callback.current?.(value, "", "Código alterado");
+        } else if (activeFileRef.current === "html") {
+          pageFilesRef.current.html = value;
+        } else {
+          pageFilesRef.current.css = value;
         }
-        callback.current?.(value, "", "Código alterado");
       });
 
       if (language === "javascript") {
@@ -236,8 +282,18 @@ export function CodeEditor({
       disposed = true;
       editor.current?.dispose();
       editor.current = null;
+      Object.values(models.current).forEach((model) => model?.dispose());
+      models.current = {};
     };
-  }, [formatEditorCode, initialCode, language, persistenceKey]);
+  }, [
+    dom,
+    formatEditorCode,
+    initialCode,
+    language,
+    pageFiles?.css,
+    pageFiles?.html,
+    persistenceKey,
+  ]);
 
   useEffect(
     () => () => {
@@ -247,7 +303,7 @@ export function CodeEditor({
   );
 
   function run() {
-    const currentCode = editor.current?.getValue();
+    const currentCode = models.current.javascript?.getValue();
     if (currentCode === undefined) return;
 
     if (timer.current) clearTimeout(timer.current);
@@ -256,13 +312,20 @@ export function CodeEditor({
     setOutput("");
     setFinished(false);
     codeRef.current = currentCode;
+    completedRun.current = "";
     const id = crypto.randomUUID();
     active.current = id;
 
     try {
-      setPreview(sandboxDocument(currentCode, id, dom, storage.current));
+      setPreview(
+        sandboxDocument(currentCode, id, dom, storage.current, {
+          html: pageFilesRef.current.html,
+          css: pageFilesRef.current.css,
+        }),
+      );
       timer.current = setTimeout(() => {
         active.current = "";
+        completedRun.current = "";
         setPreview("");
         setRunning(false);
         setError("Tempo limite de 2 segundos. Verifique loops infinitos ou tarefas muito longas.");
@@ -276,13 +339,43 @@ export function CodeEditor({
     }
   }
 
+  function invalidateCurrentRun() {
+    active.current = "";
+    completedRun.current = "";
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    setRunning(false);
+  }
+
   function restoreCode() {
-    editor.current?.setValue(initialCode);
+    models.current.javascript?.setValue(initialCode);
+    if (dom) {
+      models.current.html?.setValue(pageFiles?.html ?? DEFAULT_PAGE_FILES.html);
+      models.current.css?.setValue(pageFiles?.css ?? DEFAULT_PAGE_FILES.css);
+      pageFilesRef.current = {
+        html: pageFiles?.html ?? DEFAULT_PAGE_FILES.html,
+        css: pageFiles?.css ?? DEFAULT_PAGE_FILES.css,
+      };
+    }
     setOutput("");
     setError(null);
     setFinished(false);
     setFormatMessage("");
     callback.current?.(initialCode, "", "Código alterado");
+  }
+
+  function selectFile(file: EditorFile) {
+    const model = models.current[file];
+    if (!model || !editor.current) return;
+    activeFileRef.current = file;
+    setActiveFile(file);
+    editor.current.setModel(model);
+    editor.current.updateOptions({
+      readOnly: file !== "javascript" && !pageFiles?.editable,
+    });
+    editor.current.focus();
   }
 
   useEffect(() => {
@@ -295,8 +388,6 @@ export function CodeEditor({
         return;
       }
 
-      if (timer.current) clearTimeout(timer.current);
-      active.current = "";
       const text = Array.isArray(event.data.lines)
         ? event.data.lines.slice(0, 200).map(String).join("\n")
         : "";
@@ -306,6 +397,15 @@ export function CodeEditor({
       }
       setOutput(text);
       setError(failure);
+      if (event.data.complete === false) {
+        if (completedRun.current === event.data.runId) {
+          callback.current?.(codeRef.current, text, failure);
+        }
+        return;
+      }
+
+      if (timer.current) clearTimeout(timer.current);
+      completedRun.current = event.data.runId;
       setRunning(false);
       setFinished(true);
       callback.current?.(codeRef.current, text, failure);
@@ -318,13 +418,36 @@ export function CodeEditor({
   return (
     <div className="code-editor">
       <div className="editor-top">
-        <span className="editor-file-tab">
-          <Code2 size={15} />
-          <span>aventura.js</span>
-          <span className="editor-file-modified" aria-hidden="true" />
+        <div aria-label="Arquivos do projeto" className="editor-file-tabs" role="tablist">
+          {(
+            [
+              ["javascript", "aventura.js", "javascript"],
+              ["html", "index.html", "html"],
+              ["css", "style.css", "css"],
+            ] as const
+          )
+            .filter(([file]) => file === "javascript" || dom)
+            .map(([file, name]) => (
+              <button
+                aria-selected={activeFile === file}
+                className="editor-file-tab"
+                key={file}
+                onClick={() => selectFile(file)}
+                role="tab"
+                type="button"
+              >
+                <Code2 size={15} />
+                <span>{name}</span>
+                {file !== "javascript" && !pageFiles?.editable && (
+                  <span className="editor-file-readonly">somente leitura</span>
+                )}
+              </button>
+            ))}
+        </div>
+        <span className="editor-language">
+          {activeFile === "javascript" ? language.toUpperCase() : activeFile.toUpperCase()}
         </span>
-        <span className="editor-language">{language.toUpperCase()}</span>
-        {language === "javascript" && (
+        {activeFile === "javascript" && language === "javascript" && (
           <button
             aria-label="Formatar código com Prettier"
             className="editor-tool-button"
@@ -363,10 +486,14 @@ export function CodeEditor({
       </div>
       <div className="editor-statusbar">
         <span>
-          <Code2 size={12} /> {language.toUpperCase()}
+          <Code2 size={12} />{" "}
+          {activeFile === "javascript" ? language.toUpperCase() : activeFile.toUpperCase()}
         </span>
         <span>UTF-8</span>
         <span>Espaços: 2</span>
+        {activeFile !== "javascript" && !pageFiles?.editable && (
+          <span>Arquivo de apoio fornecido pela missão</span>
+        )}
         <span className="editor-format-status" role="status">
           {formatMessage || draftMessage}
         </span>

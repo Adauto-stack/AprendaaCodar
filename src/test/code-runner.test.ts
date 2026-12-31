@@ -12,4 +12,16 @@ describe("isolamento do editor", () => {
     expect(html).not.toContain('console.log("</script>');
     expect(html).toContain("connect-src data:");
   });
+
+  it("carrega os arquivos HTML e CSS no preview sem inseri-los no documento do sandbox", () => {
+    const document = sandboxDocument("", "teste", true, undefined, {
+      html: '<button id="go">Executar</button>',
+      css: ".card { color: red; }",
+    });
+
+    expect(document).toContain("root.innerHTML=config.pageFiles.html");
+    expect(document).toContain("pageStyle.textContent=config.pageFiles.css");
+    expect(document).toContain("\\u003cbutton");
+    expect(document).not.toContain('<button id="go">');
+  });
 });

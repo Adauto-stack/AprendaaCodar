@@ -18,7 +18,7 @@ o que facilita a manutenção e a atualização das lições.
 - Laboratório público para testes JavaScript sem necessidade de cadastro.
 - Lições separadas em teoria, prática e desafio.
 - Teoria longa dividida em várias páginas.
-- Editor de código com console e visualização de páginas.
+- Editor com arquivos JavaScript, HTML e CSS editáveis no laboratório e modelos de página prontos para estudo nas fases.
 - Rascunhos dos desafios salvos por usuário e fase neste navegador.
 - Execução isolada de JavaScript no navegador.
 - Desafios com validação da saída e das técnicas aprendidas.
